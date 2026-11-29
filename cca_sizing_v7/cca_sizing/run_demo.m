@@ -1,11 +1,15 @@
 %RUN_DEMO  End-to-end demonstration of the CCA sizing framework.
 %
-%   1. Wire up every discipline from cca_requirements.json.
+%   1. Wire up every discipline from the requirements json.
 %   2. Close TOGW with the fixed-point sizing loop (hard spot-factor gate
 %      enforced every iteration).
 %   3. Re-plot the converged matching diagram and report the design point.
 %   4. Run the standalone geometric RCS estimate (NOT part of sizing).
 %   5. Run the airfoil-robustness panel-method sweep (NOT part of sizing).
+%
+%   Everything printed, checked or plotted is also collected into the
+%   struct `out`, which is saved at the end as <json file name>.mat in the
+%   current folder (e.g. cca_requirements_X1.json -> cca_requirements_X1.mat).
 %
 %   Run with: run_demo   (from the cca_sizing/ folder, with all
 %   subfolders on the MATLAB path -- addpath(genpath(pwd)) below does this
@@ -13,20 +17,20 @@
 
 addpath(genpath(pwd));
 
-% ---- everything printed/plotted is also collected into the struct `out`
-%      and saved to out_<json>_<mission>.mat at the end of this script ----
 out = struct();
 diary_file = [tempname '.txt'];
-diary(diary_file); diary on;               % captures every printed line
+diary(diary_file); diary on; % captures every printed line
 
-% Pick the case to run:
-%   strike:       'cca_requirements.json'  + 'carrier_strike'  (4x SDB-II)
-%   counter-air:  'cca_counter_air.json'   + 'counter_air'     (2x AIM-120D)
-req_json     = 'cca_requirements.json';
-mission_name = 'carrier_strike';
+% Pick the case to run (path relative to cca_sizing/):
+%   strike:      'cca_requirements.json' + 'carrier_strike' (4x SDB-II)
+%   counter-air: 'cca_counter_air.json'  + 'counter_air'    (2x AIM-120D)
+req_json = fullfile('aircraft json', 'cca_requirements_X3.json'); % requirements file to run
+mission_name = 'carrier_strike'; % mission profile inside that json
+[~, json_name] = fileparts(req_json); % file name with no folder and no .json, names the .mat file
 
-out.meta = struct('req_json', req_json, 'mission_name', mission_name, ...
+out.meta = struct('req_json', req_json, 'json_name', json_name, 'mission_name', mission_name, ...
     'run_time', char(datetime('now')), 'matlab_release', version('-release'));
+out.requirements = jsondecode(fileread(req_json)); % every input the run used, so the .mat is self-contained
 
 fprintf('=== CCA sizing: fixed-point TOGW closure (%s) ===\n', mission_name);
 disc = cca_disciplines(req_json, 5000, 70, mission_name);
@@ -54,10 +58,17 @@ out.sizing = struct('W_TO', result.W_TO, 'n_iter', result.n_iter, 'converged', r
 out.final_pass = result.final_pass;
 out.history = result.history;
 out.mission_log = struct2table(result.final_pass.mission.log);
+out.oew_breakdown = disc.weights.OEW_breakdown(result.W_TO); % structure, systems, fuel system, engines, store hardware
 out.geometry = struct('S_ref', disc.geom.S_ref, 'b', disc.geom.b, 'AR', disc.geom.AR, ...
     'l_fus', disc.geom.l_fus, 'spot_factor', disc.geom.spot_factor, ...
     'fuel_capacity_lb', disc.geom.fuel_capacity_lb, 'V_wing_ft3', disc.geom.V_wing_ft3, ...
-    'V_fus_ft3', disc.geom.V_fus_ft3, 'fuel_volume_ft3', disc.geom.fuel_volume_ft3);
+    'V_fus_ft3', disc.geom.V_fus_ft3, 'fuel_volume_ft3', disc.geom.fuel_volume_ft3, ...
+    'b_effective', disc.geom.b_effective, 'c_root', disc.geom.c_root, 'c_tip', disc.geom.c_tip, ...
+    'MAC', disc.geom.MAC, 'tc_mean', disc.geom.tc_mean, 'S_ht', disc.geom.S_ht, ...
+    'S_vt_total', disc.geom.S_vt_total, 'S_wet_wing', disc.geom.S_wet_wing, ...
+    'S_wet_fuselage', disc.geom.S_wet_fuselage, 'S_wet_nacelle', disc.geom.S_wet_nacelle, ...
+    'S_wet_ht', disc.geom.S_wet_ht, 'S_wet_vt', disc.geom.S_wet_vt, 'S_wet', disc.geom.S_wet, ...
+    'Mdd', disc.geom.Mdd, 'dash_margin_actual', disc.geom.dash_margin_actual);
 
 %% Aero numbers for the report
 g = disc.geom;  aero = disc.aero;
@@ -146,11 +157,16 @@ out.drag_polar = plot_drag_polar(disc, result);
 fprintf('\nDone.\n');
 
 diary off;
-out.console_log = fileread(diary_file);     % full text of the command-window output
+out.console_log = fileread(diary_file); % full text of the command-window output
 delete(diary_file);
-out_file = sprintf('out_%s_%s.mat', erase(req_json, '.json'), mission_name);
+
+% The .mat is named after the input json (folder and .json stripped above),
+% so cca_requirements_X1.json gives cca_requirements_X1.mat. Using json_name
+% instead of req_json matters: req_json includes the 'aircraft json' folder,
+% and save cannot write into a folder that does not exist.
+out_file = [json_name '.mat'];
 save(out_file, 'out');
-fprintf('Saved all outputs, checks and plot data to %s\n', out_file);
+fprintf('Saved all outputs, checks and plot data to %s\n', fullfile(pwd, out_file));
 
 
 function checks = rfp_check_min(checks, label, value, minimum)
