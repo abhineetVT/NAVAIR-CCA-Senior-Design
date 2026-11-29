@@ -97,6 +97,8 @@ airfoil_table = airfoil_robustness_sweep(); %#ok<NASGU>
 fprintf('\n=== Transonic foil estimate: NACA 65A210 ===\n');
 airfoil_transonic('naca65a210'); %#ok<NASGU>
 
+plot_drag_polar(disc, result)
+
 fprintf('\nDone.\n');
 
 
@@ -147,4 +149,132 @@ function thrust_report(disc, result)
             fprintf('mission segment %d (%s) burned fuel with afterburner (%.1f lbf in segment)\n', k, L.type, L.fuel_burn_lbf);
         end
     end
+end
+
+function plot_drag_polar(disc, result)
+%PLOT_DRAG_POLAR  Drag polars of the converged aircraft at key flight conditions.
+    g    = disc.geom;
+    aero = disc.aero;
+    S    = g.S_ref;
+    W_TO = result.W_TO;
+    W_end = W_TO - result.final_pass.W_fuel_burned;   % weight after the mission fuel is burned
+
+    % name, altitude [ft], Mach
+    conds = { ...
+        'Cruise M0.7, 30 kft',   30000, 0.70; ...
+        'Dash M0.8, 30 kft',     30000, 0.80; ...
+        'Dash M0.9, 30 kft',     30000, 0.90; ...
+        'Dash M0.8, sea level',      0, 0.80; ...
+        'Loiter M0.45, 10 kft',  10000, 0.45 };
+    n = size(conds, 1);
+    colors = lines(n);
+    con = struct('stores_present', true);
+
+    fig = figure('Name', 'Drag polar', 'Color', 'w', 'Position', [100 100 1350 450]); %#ok<NASGU>
+    ax1 = subplot(1,3,1); hold(ax1, 'on'); grid(ax1, 'on');
+    ax2 = subplot(1,3,2); hold(ax2, 'on'); grid(ax2, 'on');
+    ax3 = subplot(1,3,3); hold(ax3, 'on'); grid(ax3, 'on');
+
+    fprintf('\n=== Drag polar (converged aircraft, S_ref = %.1f ft^2, AR = %.2f) ===\n', S, g.AR);
+    fprintf('%-24s %8s %8s %6s %8s %9s | %7s %7s %6s | %7s %6s\n', ...
+        'condition', 'CD0', 'K', 'e', 'L/Dmax', 'CL@L/Dmax', 'CL@WTO', 'CD@WTO', 'L/D', 'CL@Wend', 'L/D');
+
+    csv = table();
+    stack = zeros(n, 4);          % CD0, CDi, CDwave, CDstores at W_TO  [drag counts]
+    labels = cell(n, 1);
+
+    for k = 1:n
+        name = conds{k,1};  alt = conds{k,2};  M = conds{k,3};
+        state = get_state(alt, M);
+        P = aero.drag_polar(state, con);              % CL, CD, LD, CD0, K1, e, LD_max ...
+        labels{k} = sprintf('%s', name);
+
+        plot(ax1, P.CD, P.CL, '-', 'LineWidth', 1.6, 'Color', colors(k,:), 'DisplayName', name);
+        plot(ax2, P.CL, P.LD, '-', 'LineWidth', 1.6, 'Color', colors(k,:), 'DisplayName', name);
+
+        % best L/D point
+        [~, ib] = max(P.LD);
+        plot(ax1, P.CD(ib), P.CL(ib), 's', 'Color', colors(k,:), 'MarkerFaceColor', 'w', 'HandleVisibility', 'off');
+        plot(ax2, P.CL(ib), P.LD(ib), 's', 'Color', colors(k,:), 'MarkerFaceColor', 'w', 'HandleVisibility', 'off');
+
+        % operating points in level flight at start and end of mission weight
+        CL_to  = W_TO  / (state.q * S);
+        CL_end = W_end / (state.q * S);
+        CD_to  = aero.compute_CD_at(state, CL_to,  con);
+        CD_end = aero.compute_CD_at(state, CL_end, con);
+        plot(ax1, CD_to,  CL_to,  'o', 'Color', colors(k,:), 'MarkerFaceColor', colors(k,:), 'HandleVisibility', 'off');
+        plot(ax1, CD_end, CL_end, '^', 'Color', colors(k,:), 'MarkerFaceColor', colors(k,:), 'HandleVisibility', 'off');
+        plot(ax2, CL_to,  CL_to/CD_to,   'o', 'Color', colors(k,:), 'MarkerFaceColor', colors(k,:), 'HandleVisibility', 'off');
+        plot(ax2, CL_end, CL_end/CD_end, '^', 'Color', colors(k,:), 'MarkerFaceColor', colors(k,:), 'HandleVisibility', 'off');
+
+        fprintf('%-24s %8.4f %8.4f %6.3f %8.2f %9.3f | %7.3f %7.4f %6.2f | %7.3f %6.2f\n', ...
+            name, P.CD0, P.K1, P.e, P.LD_max, P.CL_at_LDmax, ...
+            CL_to, CD_to, CL_to/CD_to, CL_end, CL_end/CD_end);
+
+        % drag breakdown at the W_TO operating point
+        e_   = aero.oswald_efficiency();
+        stack(k,1) = aero.cd0_buildup(state);
+        stack(k,2) = CL_to^2 / (pi * g.AR * e_);
+        stack(k,3) = aero.wave_drag(state, CL_to);
+        stack(k,4) = aero.store_drag(g.n_stores);
+
+        % collect for csv
+        T = table(repmat({name}, numel(P.CL), 1), P.CL(:), P.CD(:), P.LD(:), ...
+            'VariableNames', {'condition', 'CL', 'CD', 'LD'});
+        csv = [csv; T]; %#ok<AGROW>
+    end
+
+    xlabel(ax1, 'C_D');  ylabel(ax1, 'C_L');  title(ax1, 'Drag polar');
+    xlabel(ax2, 'C_L');  ylabel(ax2, 'L/D');  title(ax2, 'Lift-to-drag ratio');
+    legend(ax1, 'Location', 'southeast', 'FontSize', 8);
+    text(ax1, 0.02, 0.97, {'o  at W_{TO}', '^  at W_{TO} minus fuel burned', 's  L/D_{max}'}, ...
+        'Units', 'normalized', 'VerticalAlignment', 'top', 'FontSize', 8);
+
+    bar(ax3, stack * 1e4, 'stacked');
+    set(ax3, 'XTick', 1:n, 'XTickLabel', labels, 'XTickLabelRotation', 30, 'FontSize', 8);
+    ylabel(ax3, 'drag counts (C_D \times 10^4) at W_{TO}');
+    title(ax3, 'Drag breakdown at W_{TO}');
+    legend(ax3, {'CD0', 'induced', 'wave', 'stores'}, 'Location', 'northwest', 'FontSize', 8);
+
+    % writetable(csv, 'drag_polar_X1.csv');
+    % fprintf('Polar data written to drag_polar_X1.csv\n');
+
+    % CD0 by component at the cruise condition, with a sum check
+    cd0_components(disc, get_state(conds{1,2}, conds{1,3}));
+end
+
+function cd0_components(disc, state)
+%CD0_COMPONENTS  Parasite-drag build-up by component, mirroring CcaAero.cd0_buildup.
+%   Replicates the formulas so each part can be reported; the last line checks
+%   that the parts add up to aero.cd0_buildup (if not, the class changed and
+%   this function needs the same edit).
+    g = disc.geom;  aero = disc.aero;  M = state.mach;
+
+    Cf = @(Re) 0.455 / ((log10(Re))^2.58 * (1 + 0.144*M^2)^0.65);
+    FF_fus = 1 + 60/(g.fineness_ratio^3) + g.fineness_ratio/400;
+
+    f.wing = Cf(state.atm.reynolds(g.MAC))    * aero.FF_wing    * aero.Q_interference * g.S_wet_wing;
+    f.fus  = Cf(state.atm.reynolds(g.l_fus))  * FF_fus          * aero.Q_interference * g.S_wet_fuselage;
+    f.nac  = Cf(state.atm.reynolds(g.l_nacelle)) * aero.FF_nacelle * aero.Q_interference * g.S_wet_nacelle;
+    if g.tail_type == "none"
+        f.tail = 0;
+    else
+        f.tail = Cf(state.atm.reynolds(max(g.MAC*0.6, 1))) * aero.FF_tail * aero.Q_interference * ...
+                 (g.S_wet_ht + g.S_wet_vt);
+    end
+
+    parts = [f.wing f.fus f.nac f.tail];
+    names = {'wing', 'fuselage', 'nacelle / intakes', 'tails'};
+    wet   = [g.S_wet_wing g.S_wet_fuselage g.S_wet_nacelle g.S_wet_ht + g.S_wet_vt];
+    scale = (1 + aero.misc_drag_frac) / g.S_ref;       % to CD, including the misc allowance
+    CD0_parts = parts * scale;
+
+    fprintf('\n=== CD0 by component (M %.2f, %.0f ft) ===\n', M, state.alt);
+    fprintf('%-20s %10s %12s %8s\n', 'component', 'S_wet ft^2', 'CD0 (counts)', '% of CD0');
+    for i = 1:numel(parts)
+        fprintf('%-20s %10.1f %12.1f %8.1f\n', names{i}, wet(i), CD0_parts(i)*1e4, 100*CD0_parts(i)/sum(CD0_parts));
+    end
+    fprintf('%-20s %10.1f %12.1f %8.1f\n', 'TOTAL', sum(wet), sum(CD0_parts)*1e4, 100);
+    ref = aero.cd0_buildup(state);
+    fprintf('check vs aero.cd0_buildup: %.5f vs %.5f (diff %.2e)\n', sum(CD0_parts), ref, sum(CD0_parts) - ref);
 end
