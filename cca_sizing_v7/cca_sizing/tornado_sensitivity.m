@@ -24,8 +24,8 @@ opts.relax = 0.5; opts.tol_rel = 1e-6; opts.max_iter = 100; opts.verbose = false
 names = {'TSFC','L/D','Empty-weight fraction','Radius','Payload', ...
          'Aspect ratio','W/S','T/W','Avionics/systems weight'};
 
-W0 = run_case(base_json, mission_name, opts, @(S) S, @(disc) []);
-fprintf('Baseline TOGW = %.1f lbf\n', W0);
+[W0, LD0] = run_case(base_json, mission_name, opts, @(S) S, @(disc) disc);
+fprintf('Baseline TOGW = %.1f lbf, L/Dmax (30 kft, M0.7) = %.2f\n', W0, LD0);
 
 dW = nan(numel(names), 2);   % columns: -10%, +10%
 for k = 1:numel(names)
@@ -34,19 +34,22 @@ for k = 1:numel(names)
         switch k
             case 1, ed = @(S) setp(setp(S,'propulsion','TSFC_sl_dry_per_hr',f), ...
                                    'propulsion','TSFC_sl_ab_per_hr',f);
-                    po = @(disc) [];
+                    po = @(disc) disc;
             case 2, ed = @(S) S;
-                    po = @(disc) set_cd0_scale(disc, 1/(1 + s(j)*d)^2);
-            case 3, ed = @(S) setp(S,'weights','structure_frac_of_WTO',f); po = @(disc) [];
-            case 4, ed = @(S) scale_cruise(S, mission_name, f);            po = @(disc) [];
-            case 5, ed = @(S) setp(S,'weights','store_weight_each_lbf',f); po = @(disc) [];
-            case 6, ed = @(S) setp(S,'geometry','AR',f);                   po = @(disc) [];
-            case 7, ed = @(S) scale_vapp(S, sqrt(f));                      po = @(disc) [];
-            case 8, ed = @(S) setp(S,'propulsion','T_SL_each_lbf',f);      po = @(disc) [];
-            case 9, ed = @(S) setp(S,'weights','systems_frac_of_WTO',f);   po = @(disc) [];
+                    po = @(disc) swap_aero(disc, 1/(1 + s(j)*d)^2);
+            case 3, ed = @(S) setp(S,'weights','structure_frac_of_WTO',f); po = @(disc) disc;
+            case 4, ed = @(S) scale_cruise(S, mission_name, f);            po = @(disc) disc;
+            case 5, ed = @(S) setp(S,'weights','store_weight_each_lbf',f); po = @(disc) disc;
+            case 6, ed = @(S) setp(S,'geometry','AR',f);                   po = @(disc) disc;
+            case 7, ed = @(S) scale_vapp(S, sqrt(f));                      po = @(disc) disc;
+            case 8, ed = @(S) setp(S,'propulsion','T_SL_each_lbf',f);      po = @(disc) disc;
+            case 9, ed = @(S) setp(S,'weights','systems_frac_of_WTO',f);   po = @(disc) disc;
         end
-        W = run_case(base_json, mission_name, opts, ed, po);
+        [W, LD] = run_case(base_json, mission_name, opts, ed, po);
         dW(k,j) = 100*(W - W0)/W0;
+        if k == 2
+            fprintf('L/D case %+d%%: L/Dmax = %.2f (%+.1f%% vs baseline), dTOGW = %+.2f%%\n', s(j)*10, LD, 100*(LD/LD0-1), dW(k,j));
+        end
     end
 end
 
@@ -68,7 +71,7 @@ title(sprintf('TOGW sensitivity (baseline %.0f lbf)', W0));
 exportgraphics(gcf, 'tornado_sensitivity.png', 'Resolution', 200);
 
 % ======================= helpers =======================
-function W = run_case(base_json, mission_name, opts, edit_fn, post_fn)
+function [W, LD] = run_case(base_json, mission_name, opts, edit_fn, post_fn)
     S = jsondecode(fileread(base_json));
     S = edit_fn(S);
     tmp = [tempname '.json'];
@@ -76,13 +79,15 @@ function W = run_case(base_json, mission_name, opts, edit_fn, post_fn)
     cleanup = onCleanup(@() delete(tmp));
     try
         disc = cca_disciplines(tmp, 15000, 70, mission_name);
-        post_fn(disc);
+        disc = post_fn(disc);
         res = sizing_mainloop(disc.geom, disc.aero, disc.prop, disc.weights, ...
             disc.conditions, disc.missions, disc.W_TO_guess, opts);
         W = res.W_TO;
+        pol = disc.aero.drag_polar(get_state(30000, 0.70));
+        LD = pol.LD_max;
     catch ME
         warning('Case failed: %s', ME.message);
-        W = NaN;
+        W = NaN;  LD = NaN;
     end
 end
 
@@ -116,7 +121,7 @@ function S = scale_vapp(S, factor)
     S.constraints.conditions = c;
 end
 
-function set_cd0_scale(disc, c)
-    % CD0 = CD0_clean*(1+misc_drag_frac)  ->  scale total CD0 by c
-    disc.aero.misc_drag_frac = (1 + disc.aero.misc_drag_frac)*c - 1;
+function disc = swap_aero(disc, c)
+    % ScaledCcaAero (helper class, see ScaledCcaAero.m) multiplies CD0 by c
+    disc.aero = ScaledCcaAero(disc.geom, c);
 end
