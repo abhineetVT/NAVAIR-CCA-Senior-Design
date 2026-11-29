@@ -1,6 +1,6 @@
 {
   "geometry": {
-    "AR": 3.2,
+    "AR": 6.0,
     "taper_ratio": 0.28,
     "sweep_c4_deg": 29.17,
     "thickness_ratio_root": 0.08,
@@ -38,8 +38,8 @@
       "cant_deg": 40
     },
     "fuselage": {
-      "width_ft": 5.7,
-      "height_ft": 2.87,
+      "width_ft": 6.0,
+      "height_ft": 4.0,
       "nose_length_ft": 7.38,
       "constant_length_ft": 19.12,
       "tailcone_length_ft": 9.5,
@@ -180,7 +180,7 @@
           "alt_ft": 0,
           "mach": 0.8,
           "distance_nm": 50,
-          "rating": "auto"
+          "rating": "max"
         },
         {
           "type": "dash",
@@ -188,7 +188,7 @@
           "mach": 0.8,
           "distance_nm": 50,
           "releases_stores": true,
-          "rating": "auto"
+          "rating": "max"
         },
         {
           "type": "climb",
@@ -217,3 +217,4 @@
     }
   }
 }
+
