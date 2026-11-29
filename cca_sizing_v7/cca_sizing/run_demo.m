@@ -13,11 +13,20 @@
 
 addpath(genpath(pwd));
 
+% ---- everything printed/plotted is also collected into the struct `out`
+%      and saved to out_<json>_<mission>.mat at the end of this script ----
+out = struct();
+diary_file = [tempname '.txt'];
+diary(diary_file); diary on;               % captures every printed line
+
 % Pick the case to run:
 %   strike:       'cca_requirements.json'  + 'carrier_strike'  (4x SDB-II)
 %   counter-air:  'cca_counter_air.json'   + 'counter_air'     (2x AIM-120D)
 req_json     = 'cca_requirements.json';
 mission_name = 'carrier_strike';
+
+out.meta = struct('req_json', req_json, 'mission_name', mission_name, ...
+    'run_time', char(datetime('now')), 'matlab_release', version('-release'));
 
 fprintf('=== CCA sizing: fixed-point TOGW closure (%s) ===\n', mission_name);
 disc = cca_disciplines(req_json, 5000, 70, mission_name);
@@ -41,6 +50,15 @@ fprintf('  fuel capacity = %6.1f lbf  (wing %.1f ft^3, fuselage %.1f ft^3, usabl
 fprintf('  combat radius = %6.1f nm\n', result.final_pass.radius_nm);
 fprintf('  S_ref       = %8.1f ft^2\n', result.final_pass.S_ref);
 fprintf('  span b      = %8.1f ft\n', result.final_pass.b);
+out.sizing = struct('W_TO', result.W_TO, 'n_iter', result.n_iter, 'converged', result.converged);
+out.final_pass = result.final_pass;
+out.history = result.history;
+out.mission_log = struct2table(result.final_pass.mission.log);
+out.geometry = struct('S_ref', disc.geom.S_ref, 'b', disc.geom.b, 'AR', disc.geom.AR, ...
+    'l_fus', disc.geom.l_fus, 'spot_factor', disc.geom.spot_factor, ...
+    'fuel_capacity_lb', disc.geom.fuel_capacity_lb, 'V_wing_ft3', disc.geom.V_wing_ft3, ...
+    'V_fus_ft3', disc.geom.V_fus_ft3, 'fuel_volume_ft3', disc.geom.fuel_volume_ft3);
+
 %% Aero numbers for the report
 g = disc.geom;  aero = disc.aero;
 state = get_state(30000, 0.70);                  % 30 kft, M0.7 cruise
@@ -56,6 +74,12 @@ fprintf('  CLmax takeoff                      = %.2f\n', aero.get_CLmax(state, s
 fprintf('  CLmax landing                      = %.2f\n', aero.get_CLmax(state, struct('config','landing')));
 fprintf('  footprint   = %8.1f ft^2 (folded span x length)\n', disc.geom.b_effective*disc.geom.l_fus);
 fprintf('  spot factor = %8.3f   (limit %.2f, reference %.0f ft^2)\n', result.final_pass.spot_factor, disc.geom.spot_factor_max, disc.geom.spot_reference_area);
+out.aero_summary = struct('CD0', polar.CD0, 'e', polar.e, 'K1', polar.K1, ...
+    'LD_max', polar.LD_max, 'CL_at_LDmax', polar.CL_at_LDmax, ...
+    'CLmax_clean', aero.get_CLmax(state, struct('config','clean')), ...
+    'CLmax_takeoff', aero.get_CLmax(state, struct('config','takeoff')), ...
+    'CLmax_landing', aero.get_CLmax(state, struct('config','landing')), ...
+    'condition', '30 kft, M0.70');
 fprintf('  engine mode = %s  (%d x %s)\n', disc.prop.engine_mode, disc.prop.n_engines, disc.prop.engine_type);
 fprintf('  T_SL total  = %8.0f lbf (dry, sea-level static); required by constraints = %.0f lbf\n', ...
     result.final_pass.T_SL, result.final_pass.T_SL_required);
@@ -67,53 +91,84 @@ if disc.prop.engine_mode == "fixed"
             result.final_pass.T_SL_required - result.final_pass.T_SL);
     end
 end
+out.engine = struct('mode', char(disc.prop.engine_mode), 'T_SL', result.final_pass.T_SL, ...
+    'T_SL_required', result.final_pass.T_SL_required, 'engine_ok', result.final_pass.engine_ok, ...
+    'WS_design', result.final_pass.WS_design, 'dash_feasible', result.final_pass.dash_feasible);
 fprintf('  dash feasible (Mdd vs M=0.85+margin): %d\n', result.final_pass.dash_feasible);
 
 fprintf('\n=== RFP geometry / weight limit checks ===\n');
 g = disc.geom;
-rfp_check('unfolded span <= 60 ft',            g.b,                 60);
-rfp_check('folded span <= 35 ft',              g.b*g.fold_fraction, 35);
-rfp_check('length <= F-35C (~51.5 ft, verify)', g.l_fus,            51.5);
-rfp_check('TOGW <= 60,000 lbf',                result.W_TO,         60000);
-rfp_check('spot factor <= 0.8 (footprint / reference)', g.spot_factor, 0.8);
-rfp_check_min('combat radius >= 500 nm (threshold)', result.final_pass.radius_nm, 500);
-rfp_check_min('combat radius >= 700 nm (objective)', result.final_pass.radius_nm, 700);
-rfp_check_min('fuel capacity >= fuel loaded (lbf)', g.fuel_capacity_lb, result.final_pass.W_fuel_total);
+checks = struct('label', {}, 'value', {}, 'limit', {}, 'kind', {}, 'pass', {});
+checks = rfp_check(checks, 'unfolded span <= 60 ft',            g.b,                 60);
+checks = rfp_check(checks, 'folded span <= 35 ft',              g.b*g.fold_fraction, 35);
+checks = rfp_check(checks, 'length <= F-35C (~51.5 ft, verify)', g.l_fus,            51.5);
+checks = rfp_check(checks, 'TOGW <= 60,000 lbf',                result.W_TO,         60000);
+checks = rfp_check(checks, 'spot factor <= 0.8 (footprint / reference)', g.spot_factor, 0.8);
+checks = rfp_check_min(checks, 'combat radius >= 500 nm (threshold)', result.final_pass.radius_nm, 500);
+checks = rfp_check_min(checks, 'combat radius >= 700 nm (objective)', result.final_pass.radius_nm, 700);
+checks = rfp_check_min(checks, 'fuel capacity >= fuel loaded (lbf)', g.fuel_capacity_lb, result.final_pass.W_fuel_total);
 
-thrust_report(disc, result);
+out.rfp_checks = struct2table(checks);
+
+out.thrust_table = thrust_report(disc, result);
 
 fprintf('\n=== Converged matching diagram + design-point check ===\n');
 WS_vec = linspace(40, 140, 100);
 env = run_constraints(disc.geom, disc.aero, disc.prop, disc.conditions, WS_vec, true);
-design_point_check(result.W_TO/disc.geom.S_ref, disc.prop.T_SL/result.W_TO, env.WS_vec, env.TW_curves, ...
+[~, dp_checks] = design_point_check(result.W_TO/disc.geom.S_ref, disc.prop.T_SL/result.W_TO, env.WS_vec, env.TW_curves, ...
     env.WS_max_landing, env.names);
 
+out.design_point_checks = dp_checks;
+out.matching = struct('WS_vec', env.WS_vec, 'names', {cellstr(string(env.names))}, ...
+    'TW_curves', cell2mat(cellfun(@(c) c(:)', env.TW_curves(:), 'UniformOutput', false)), ...
+    'TW_envelope', env.TW_envelope, 'WS_max_landing', env.WS_max_landing, ...
+    'WS_design', env.WS_design, 'TW_design', env.TW_design);
+out.matching_table = array2table( ...
+    [env.WS_vec(:), cell2mat(cellfun(@(c) c(:), env.TW_curves(:)', 'UniformOutput', false)), env.TW_envelope(:)], ...
+    'VariableNames', [{'WS_psf'}, matlab.lang.makeValidName(cellstr(string(env.names(:)))'), {'TW_envelope'}]);
+
 fprintf('\n=== Standalone geometric RCS estimate (NOT wired into sizing) ===\n');
-rcs_out = rcs_estimate(disc.geom, 0.03, 0:2:358, true); %#ok<NASGU>
+rcs_out = rcs_estimate(disc.geom, 0.03, 0:2:358, true);
+out.rcs = rcs_out;
+out.rcs_table = table(rcs_out.az_deg(:), rcs_out.sigma_m2(:), rcs_out.sigma_dBsm(:), ...
+    'VariableNames', {'az_deg','sigma_m2','sigma_dBsm'});
 
 fprintf('\n=== Airfoil panel-method robustness sweep (NOT wired into sizing) ===\n');
-airfoil_table = airfoil_robustness_sweep(); %#ok<NASGU>
+[airfoil_table, airfoil_curves] = airfoil_robustness_sweep();
+out.airfoil_robustness = airfoil_table;
+out.airfoil_robustness_curves = airfoil_curves;
 
 fprintf('\n=== Transonic foil estimate: NACA 65A210 ===\n');
-airfoil_transonic('naca65a210'); %#ok<NASGU>
+out.airfoil_transonic = airfoil_transonic('naca65a210');
 
-plot_drag_polar(disc, result)
+out.drag_polar = plot_drag_polar(disc, result);
 
 fprintf('\nDone.\n');
 
+diary off;
+out.console_log = fileread(diary_file);     % full text of the command-window output
+delete(diary_file);
+out_file = sprintf('out_%s_%s.mat', erase(req_json, '.json'), mission_name);
+save(out_file, 'out');
+fprintf('Saved all outputs, checks and plot data to %s\n', out_file);
 
-function rfp_check_min(label, value, minimum)
-    if value >= minimum, tag = ' OK '; else, tag = 'FAIL'; end
+
+function checks = rfp_check_min(checks, label, value, minimum)
+    ok = value >= minimum;
+    if ok, tag = ' OK '; else, tag = 'FAIL'; end
     fprintf('[%s] %-48s %8.2f  (min %.2f)\n', tag, label, value, minimum);
+    checks(end+1) = struct('label', string(label), 'value', value, 'limit', minimum, 'kind', "min", 'pass', ok);
 end
 
-function rfp_check(label, value, limit)
-    if value <= limit, tag = ' OK '; else, tag = 'FAIL'; end
+function checks = rfp_check(checks, label, value, limit)
+    ok = value <= limit;
+    if ok, tag = ' OK '; else, tag = 'FAIL'; end
     fprintf('[%s] %-48s %8.2f  (limit %.2f)\n', tag, label, value, limit);
+    checks(end+1) = struct('label', string(label), 'value', value, 'limit', limit, 'kind', "max", 'pass', ok);
 end
 
 
-function thrust_report(disc, result)
+function T = thrust_report(disc, result)
 %THRUST_REPORT  Dry vs afterburner thrust against drag at each cruise/dash
 %   condition and at takeoff, at the converged aircraft.
     prop = disc.prop; geom = disc.geom; aero = disc.aero;
@@ -123,6 +178,7 @@ function thrust_report(disc, result)
         prop.T_SL, prop.T_SL*prop.ab_thrust_ratio*double(prop.has_afterburner) + prop.T_SL*double(~prop.has_afterburner), ...
         prop.T_SL/W_TO, prop.T_SL*(prop.ab_thrust_ratio*double(prop.has_afterburner) + double(~prop.has_afterburner))/W_TO);
     fprintf('%-28s %9s %10s %10s  %s\n', 'condition', 'drag lbf', 'dry avail', 'AB avail', 'needs AB?');
+    nm = strings(0,1); dr = zeros(0,1); dry = zeros(0,1); abv = zeros(0,1); nd = strings(0,1);
     for i = 1:numel(disc.conditions)
         con = get_con(i, disc.conditions);
         if ~any(con.type == ["cruise","dash"]), continue; end
@@ -142,6 +198,7 @@ function thrust_report(disc, result)
         elseif D <= T_ab, need = 'YES (afterburner)';
         else, need = 'NO MARGIN even with AB'; end
         fprintf('%-28s %9.0f %10.0f %10.0f  %s\n', con.name, D, T_dry, T_ab, need);
+        nm(end+1,1) = string(con.name); dr(end+1,1) = D; dry(end+1,1) = T_dry; abv(end+1,1) = T_ab; nd(end+1,1) = string(need); %#ok<AGROW>
     end
     for k = 1:numel(result.final_pass.mission.log)
         L = result.final_pass.mission.log(k);
@@ -149,9 +206,10 @@ function thrust_report(disc, result)
             fprintf('mission segment %d (%s) burned fuel with afterburner (%.1f lbf in segment)\n', k, L.type, L.fuel_burn_lbf);
         end
     end
+    T = table(nm, dr, dry, abv, nd, 'VariableNames', {'condition','drag_lbf','dry_avail_lbf','AB_avail_lbf','needs_AB'});
 end
 
-function plot_drag_polar(disc, result)
+function dp = plot_drag_polar(disc, result)
 %PLOT_DRAG_POLAR  Drag polars of the converged aircraft at key flight conditions.
     g    = disc.geom;
     aero = disc.aero;
@@ -182,6 +240,7 @@ function plot_drag_polar(disc, result)
     csv = table();
     stack = zeros(n, 4);          % CD0, CDi, CDwave, CDstores at W_TO  [drag counts]
     labels = cell(n, 1);
+    summ = zeros(n, 10);          % per-condition numbers printed in the table
 
     for k = 1:n
         name = conds{k,1};  alt = conds{k,2};  M = conds{k,3};
@@ -211,6 +270,8 @@ function plot_drag_polar(disc, result)
             name, P.CD0, P.K1, P.e, P.LD_max, P.CL_at_LDmax, ...
             CL_to, CD_to, CL_to/CD_to, CL_end, CL_end/CD_end);
 
+        summ(k,:) = [P.CD0, P.K1, P.e, P.LD_max, P.CL_at_LDmax, CL_to, CD_to, CL_to/CD_to, CL_end, CL_end/CD_end];
+
         % drag breakdown at the W_TO operating point
         e_   = aero.oswald_efficiency();
         stack(k,1) = aero.cd0_buildup(state);
@@ -236,14 +297,21 @@ function plot_drag_polar(disc, result)
     title(ax3, 'Drag breakdown at W_{TO}');
     legend(ax3, {'CD0', 'induced', 'wave', 'stores'}, 'Location', 'northwest', 'FontSize', 8);
 
-    % writetable(csv, 'drag_polar_X1.csv');
-    % fprintf('Polar data written to drag_polar_X1.csv\n');
-
     % CD0 by component at the cruise condition, with a sum check
-    cd0_components(disc, get_state(conds{1,2}, conds{1,3}));
+    cd0_tbl = cd0_components(disc, get_state(conds{1,2}, conds{1,3}));
+
+    % tabulated data behind the three drag-polar plots + the CD0 table
+    dp.curves = csv;                                   % CL, CD, L/D vs CL per condition (plots 1 and 2)
+    dp.summary = [table(string(labels), cell2mat(conds(:,2)), cell2mat(conds(:,3)), ...
+        'VariableNames', {'condition','alt_ft','mach'}), ...
+        array2table(summ, 'VariableNames', {'CD0','K','e','LD_max','CL_at_LDmax', ...
+        'CL_at_WTO','CD_at_WTO','LD_at_WTO','CL_at_Wend','LD_at_Wend'})];
+    dp.drag_breakdown_counts = array2table(stack*1e4, 'VariableNames', {'CD0','induced','wave','stores'});
+    dp.drag_breakdown_counts.condition = string(labels);   % plot 3 (drag counts at W_TO)
+    dp.cd0_components = cd0_tbl;
 end
 
-function cd0_components(disc, state)
+function tbl = cd0_components(disc, state)
 %CD0_COMPONENTS  Parasite-drag build-up by component, mirroring CcaAero.cd0_buildup.
 %   Replicates the formulas so each part can be reported; the last line checks
 %   that the parts add up to aero.cd0_buildup (if not, the class changed and
@@ -277,4 +345,6 @@ function cd0_components(disc, state)
     fprintf('%-20s %10.1f %12.1f %8.1f\n', 'TOTAL', sum(wet), sum(CD0_parts)*1e4, 100);
     ref = aero.cd0_buildup(state);
     fprintf('check vs aero.cd0_buildup: %.5f vs %.5f (diff %.2e)\n', sum(CD0_parts), ref, sum(CD0_parts) - ref);
+    tbl = table(string(names(:)), wet(:), CD0_parts(:)*1e4, 100*CD0_parts(:)/sum(CD0_parts), ...
+        'VariableNames', {'component','S_wet_ft2','CD0_counts','pct_of_CD0'});
 end
