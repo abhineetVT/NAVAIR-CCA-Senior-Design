@@ -1,4 +1,4 @@
-function table_out = airfoil_robustness_sweep(sections, plot_it)
+function [table_out, curves] = airfoil_robustness_sweep(sections, plot_it)
 %AIRFOIL_ROBUSTNESS_SWEEP  Compare several NACA 4-digit sections' Cl_alpha,
 %   alpha0 and Cm_c4, as a robustness cross-check on the thickness/camber
 %   assumption CcaGeom/CcaAero make for the (actual, transonic supercritical)
@@ -29,6 +29,7 @@ function table_out = airfoil_robustness_sweep(sections, plot_it)
     end
 
     n = numel(sections);
+    curves = table();     % long-form CL vs alpha per section (data behind the plot)
     CLa = zeros(n,1); a0 = zeros(n,1); Cmc4 = zeros(n,1); mism = zeros(n,1);
 
     if plot_it
@@ -42,6 +43,8 @@ function table_out = airfoil_robustness_sweep(sections, plot_it)
         a0(i)   = r.alpha0_deg;
         Cmc4(i) = r.Cm_c4_mean;
         mism(i) = r.max_CL_CP_mismatch_pct;
+        curves = [curves; table(repmat(string(sections(i)), numel(r.alpha_deg), 1), r.alpha_deg(:), r.CL_kj(:), ...
+            'VariableNames', {'section','alpha_deg','CL_kj'})]; %#ok<AGROW>
 
         if plot_it
             plot(r.alpha_deg, r.CL_kj, '-o', 'Color', cols(i,:), ...
