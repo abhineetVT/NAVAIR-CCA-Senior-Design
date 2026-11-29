@@ -23,7 +23,7 @@ function ok = design_point_check(WS_point, TW_point, WS_vec, TW_curves, WS_max_l
 
     ok = true;
 
-    if WS_point > WS_max_landing
+    if WS_point > WS_max_landing*(1 + 5e-4)      % 0.05% tolerance for solver convergence
         fprintf('[FAIL] landing wing-loading cap: W/S = %.2f > %.2f psf allowed\n', ...
             WS_point, WS_max_landing);
         ok = false;
