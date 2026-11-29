@@ -1,6 +1,6 @@
 {
   "geometry": {
-    "AR": 3.2,
+    "AR": 6.0,
     "taper_ratio": 0.28,
     "sweep_c4_deg": 29.17,
     "thickness_ratio_root": 0.08,
@@ -32,14 +32,14 @@
     },
     "twin_vertical": {
       "toe_deg": 0,
-      "cant_deg": 30
+      "cant_deg": 30.0
     },
     "v_tail": {
       "cant_deg": 40
     },
     "fuselage": {
-      "width_ft": 5.7,
-      "height_ft": 2.87,
+      "width_ft": 6.0,
+      "height_ft": 4.0,
       "nose_length_ft": 7.38,
       "constant_length_ft": 19.12,
       "tailcone_length_ft": 9.5,
@@ -63,7 +63,7 @@
       "bay_depth_ft": 1.2
     },
     "spot_factor_max": 0.8,
-    "fold_fraction": 1,
+    "fold_fraction": 1.0,
     "spot_reference_area_ft2": 1540,
     "fuel": {
       "density_lb_per_ft3": 50.1,
@@ -180,7 +180,7 @@
           "alt_ft": 0,
           "mach": 0.8,
           "distance_nm": 50,
-          "rating": "auto"
+          "rating": "max"
         },
         {
           "type": "dash",
@@ -188,7 +188,7 @@
           "mach": 0.8,
           "distance_nm": 50,
           "releases_stores": true,
-          "rating": "auto"
+          "rating": "max"
         },
         {
           "type": "climb",
@@ -217,3 +217,4 @@
     }
   }
 }
+
