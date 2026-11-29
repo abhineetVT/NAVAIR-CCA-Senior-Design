@@ -9,6 +9,11 @@ classdef CcaGeom < GeometryBase
 %   derived check (spot factor, dash-Mach drag-divergence margin) is a
 %   Dependent property recomputed from it on every read.
 %
+%   FIXED WING AREA (optional)
+%   If J.geometry.wing_area_fixed_ft2 is given, S_ref_fixed holds it and
+%   sizing_pass.m keeps S_ref at that value instead of sizing it from the
+%   landing wing-loading cap. Leave the field out to size the wing normally.
+%
 %   INJECTED PROPULSION
 %   CcaGeom(json_path, prop) -- the nacelle count and length follow the
 %   engine, which is propulsion data, exactly as in the reference TtpaGeom.
@@ -99,6 +104,7 @@ classdef CcaGeom < GeometryBase
         dash_mach
         dash_CL
         dash_margin_required     % Mdd must exceed dash_mach by at least this
+        S_ref_fixed % ft^2, fixed wing area from geometry.wing_area_fixed_ft2 (NaN = size the wing normally)
 
         % --- tail ---
         tail_type string
@@ -172,6 +178,7 @@ classdef CcaGeom < GeometryBase
             obj.dash_mach     = G.dash_mach;
             obj.dash_CL       = G.dash_CL;
             obj.dash_margin_required = G.dash_margin_required;
+            obj.S_ref_fixed = getdef(G, 'wing_area_fixed_ft2', NaN); % ft^2, OpenVSP wing area if given
 
             obj.tail_type = string(G.tail_type);
 
