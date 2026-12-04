@@ -1,6 +1,6 @@
 {
   "geometry": {
-    "AR": 6.0,
+    "AR": 3.2,
     "taper_ratio": 0.28,
     "sweep_c4_deg": 29.17,
     "thickness_ratio_root": 0.08,
@@ -37,15 +37,8 @@
     "v_tail": {
       "cant_deg": 40
     },
-    "fuselage": {
-      "width_ft": 6.0,
-      "height_ft": 4.0,
-      "nose_length_ft": 7.38,
-      "constant_length_ft": 19.12,
-      "tailcone_length_ft": 9.5,
-      "tailcone_end_width_ft": 2.75,
-      "tailcone_end_height_ft": 2.75
-    },
+    "fuselage": { "width_ft": 6.8, "height_ft": 4.65, "nose_length_ft": 13.0, "constant_length_ft": 9.0,
+              "tailcone_length_ft": 10.8, "tailcone_end_width_ft": 3.3, "tailcone_end_height_ft": 2.95 },
     "nacelle": {
       "diameter_ft": 2.8,
       "length_over_engine_length": 1.15

@@ -73,7 +73,13 @@ function pass = sizing_pass(geom, aero, prop, weights, W_TO, conditions, mission
         prop.thrust_scale = T_SL_required / (prop.n_engines * prop.T_SL_each);
         engine_ok = true;
     end
-    geom.S_ref = W_TO / WS_design;
+    
+    if isfinite(geom.S_ref_fixed)
+    geom.S_ref = geom.S_ref_fixed; % ft^2, CAD wing area from geometry.wing_area_fixed_ft2 (CcaGeom.m header, "FIXED WING AREA")
+    WS_design = W_TO / geom.S_ref; % psf, wing loading that follows from the fixed CAD wing
+    else
+        geom.S_ref = W_TO / WS_design; % ft^2, smallest wing the landing cap allows
+    end
 
     % Hard error on violation. sizing_mainloop passes enforce_spot = false
     % for its intermediate iterates (a far-off W_TO guess sizes a
