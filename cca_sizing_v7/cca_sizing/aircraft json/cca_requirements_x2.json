@@ -1,6 +1,7 @@
 {
   "geometry": {
     "AR": 3.2,
+    "overall_length_ft": 36.0,
     "taper_ratio": 0.28,
     "sweep_c4_deg": 29.17,
     "thickness_ratio_root": 0.08,

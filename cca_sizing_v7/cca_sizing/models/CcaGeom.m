@@ -134,6 +134,7 @@ classdef CcaGeom < GeometryBase
         spot_factor_max
         fold_fraction             % effective-span multiplier, folded
         spot_reference_area       % ft^2, reference deck footprint the factor is normalized to
+        l_overall % ft, overall length incl. tails, used for the deck footprint
 
         % --- fuel tankage (ASSUMPTIONS -- set in geometry.fuel) ---
         fuel_density_lb_ft3       % JP-8 ~ 50.1 lb/ft^3 (6.7 lb/gal)
@@ -227,6 +228,7 @@ classdef CcaGeom < GeometryBase
             obj.spot_factor_max = G.spot_factor_max;
             obj.fold_fraction   = getdef(G, 'fold_fraction', 1.0);
             obj.spot_reference_area = G.spot_reference_area_ft2;
+            obj.l_overall = getdef(G, 'overall_length_ft', NaN); % ft, three-view overall length; NaN keeps the fuselage length
 
             if isfield(G, 'fuel'), FU = G.fuel; else, FU = struct(); end
             obj.fuel_density_lb_ft3    = getdef(FU, 'density_lb_per_ft3', 50.1);
@@ -432,9 +434,11 @@ classdef CcaGeom < GeometryBase
             val = obj.b * obj.fold_fraction;
         end
         function val = get.spot_factor(obj)
-            % footprint = folded span x overall length, normalized by the
-            % reference footprint in the requirements JSON
-            val = obj.b_effective * obj.l_fus / obj.spot_reference_area;
+            L = obj.l_fus; % ft, fuselage length from the JSON
+            if isfinite(obj.l_overall)
+                L = obj.l_overall; % ft, overall length incl. tails (RFP 3.3 b: stowed planform)
+            end
+            val = obj.b_effective*L/obj.spot_reference_area;
         end
         function val = get.spot_factor_ok(obj)
             val = obj.spot_factor <= obj.spot_factor_max;

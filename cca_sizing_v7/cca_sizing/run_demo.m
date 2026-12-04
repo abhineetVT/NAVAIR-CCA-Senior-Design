@@ -24,7 +24,7 @@ diary(diary_file); diary on; % captures every printed line
 % Pick the case to run (path relative to cca_sizing/):
 %   strike:      'cca_requirements.json' + 'carrier_strike' (4x SDB-II)
 %   counter-air: 'cca_counter_air.json'  + 'counter_air'    (2x AIM-120D)
-req_json = fullfile('aircraft json', 'cca_requirements_X3.json'); % requirements file to run
+req_json = fullfile('aircraft json', 'cca_requirements_X2.json'); % requirements file to run
 mission_name = 'carrier_strike'; % mission profile inside that json
 [~, json_name] = fileparts(req_json); % file name with no folder and no .json, names the .mat file
 
