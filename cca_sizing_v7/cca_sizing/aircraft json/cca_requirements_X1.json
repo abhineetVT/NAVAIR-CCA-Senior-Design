@@ -1,6 +1,7 @@
 {
   "geometry": {
     "AR": 4.7468,
+    "overall_length_ft": 52.58,
     "taper_ratio": 0.2353,
     "sweep_c4_deg": 28.55,
     "thickness_ratio_root": 0.05,
@@ -160,7 +161,6 @@
   },
   "missions": {
     "carrier_strike": {
-      "description": "RFP strike: 500 nm radius, 50 nm SL dashes in/out at M0.8, 10 min loiter at 10,000 ft, two landing attempts.",
       "segments": [
         {
           "type": "takeoff"
@@ -181,7 +181,7 @@
           "alt_ft": 0,
           "mach": 0.8,
           "distance_nm": 50,
-          "rating": "auto"
+          "rating": "max"
         },
         {
           "type": "dash",
@@ -189,7 +189,7 @@
           "mach": 0.8,
           "distance_nm": 50,
           "releases_stores": true,
-          "rating": "auto"
+          "rating": "max"
         },
         {
           "type": "climb",
