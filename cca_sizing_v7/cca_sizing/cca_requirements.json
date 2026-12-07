@@ -74,18 +74,18 @@
   "propulsion": {
     "engine_type": "low_bypass_turbofan",
     "n_engines": 1,
-    "T_SL_each_lbf": 13000,
-    "bypass_ratio": 0.4,
-    "TSFC_sl_dry_per_hr": 0.78,
+    "T_SL_each_lbf": 10000,
+    "bypass_ratio": 5,
+    "TSFC_sl_dry_per_hr": 0.65,
     "has_afterburner": true,
-    "engine_TW_ratio": 5.3,
+    "engine_TW_ratio": 6.1,
     "engine_len_k": 0.29,
     "lapse_sigma_exp": 0.7,
     "lapse_mach_a": 0.25,
     "lapse_mach_b": 0.4,
     "engine_mode": "fixed",
-    "TSFC_sl_ab_per_hr": 1.75,
-    "ab_thrust_ratio": 1.69
+    "TSFC_sl_ab_per_hr": 0.65,
+    "ab_thrust_ratio": 1.00
   },
   "weights": {
     "structure_frac_of_WTO": 0.27,
