@@ -36,6 +36,7 @@ classdef CcaWeights < WeightsBase
         store_weight_each       % lbf, the weapon/store itself (payload)
         fixed_payload_lb        % lbf, sensors/EO-IR/radar/datalink payload
         reserve_fuel_frac       % reserve as fraction of LOADED fuel (RFP: 0.25 at landing)
+        fixed_oew_lb            % lbf, OPTIONAL fixed operating empty weight (NaN = off, use fractions)
     end
 
     methods
@@ -61,6 +62,9 @@ classdef CcaWeights < WeightsBase
             obj.store_weight_each = W.store_weight_each_lbf;
             obj.fixed_payload_lb  = getdef(W, 'fixed_payload_lbf', 0);
             obj.reserve_fuel_frac = getdef(W, 'reserve_fuel_frac_of_loaded', 0);
+            fo = getdef(W, 'fixed_oew_lbf', NaN);
+            if isempty(fo), fo = NaN; end
+            obj.fixed_oew_lb = fo;
         end
 
         %% ---------------- WeightsBase interface --------------------------
@@ -81,6 +85,26 @@ classdef CcaWeights < WeightsBase
             else
                 b.store_hardware = obj.geom.n_stores * obj.pylon_weight_each;
                 b.store_hardware_type = "external_pylons";
+            end
+
+            % OPTIONAL fixed-OEW mode (weights.fixed_oew_lbf in the JSON). Used for
+            % comparator/validation runs where the real empty weight is known: the
+            % total is held at that value for ANY W_TO, and the three
+            % fraction-based groups (structure, systems, fuel system) are rescaled
+            % together, keeping their ratio, to absorb whatever the engine and
+            % store hardware do not account for. Off by default (NaN).
+            if ~isnan(obj.fixed_oew_lb)
+                target = obj.fixed_oew_lb - b.engines - b.store_hardware;
+                frac_lb = b.structure + b.systems + b.fuel_system;
+                if target <= 0 || frac_lb <= 0
+                    error('CcaWeights:FixedOEWTooSmall', ...
+                        'fixed_oew_lbf (%.0f) must exceed engines + store hardware (%.0f).', ...
+                        obj.fixed_oew_lb, b.engines + b.store_hardware);
+                end
+                scale = target / frac_lb;
+                b.structure   = b.structure   * scale;
+                b.systems     = b.systems     * scale;
+                b.fuel_system = b.fuel_system * scale;
             end
 
             b.total = b.structure + b.systems + b.fuel_system + b.engines + b.store_hardware;
