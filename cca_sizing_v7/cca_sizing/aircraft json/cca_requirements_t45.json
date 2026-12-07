@@ -1,0 +1,176 @@
+{
+ "geometry": {
+  "AR": 5.28,
+  "taper_ratio": 0.35,
+  "sweep_c4_deg": 24,
+  "thickness_ratio_root": 0.109,
+  "thickness_ratio_tip": 0.09,
+  "kappaA": 0.87,
+  "twist_deg": -2,
+  "incidence_deg": 1,
+  "dihedral_deg": 0,
+  "dash_mach": 0.8,
+  "dash_CL": 0.1,
+  "dash_margin_required": 0.02,
+  "tail_type": "conventional",
+  "horizontal_tail": {
+   "volume_coefficient": 0.45,
+   "arm_ft": 15.0,
+   "AR": 3.5,
+   "taper_ratio": 0.4,
+   "thickness_ratio": 0.08,
+   "sweep_c4_deg": 25
+  },
+  "vertical_tail": {
+   "volume_coefficient": 0.055,
+   "arm_ft": 15.0,
+   "AR": 1.4,
+   "taper_ratio": 0.4,
+   "thickness_ratio": 0.08,
+   "sweep_c4_deg": 35
+  },
+  "twin_vertical": {
+   "toe_deg": 15
+  },
+  "v_tail": {
+   "cant_deg": 40
+  },
+  "fuselage": {
+   "width_ft": 3.5,
+   "height_ft": 4.6,
+   "nose_length_ft": 12.0,
+   "constant_length_ft": 14.0,
+   "tailcone_length_ft": 13.3,
+   "tailcone_end_width_ft": 1.2,
+   "tailcone_end_height_ft": 1.5
+  },
+  "nacelle": {
+   "diameter_ft": 2.4,
+   "length_over_engine_length": 1.15
+  },
+  "landing_gear": {
+   "l_n_over_l_d": 0.3,
+   "l_m_over_l_d": 0.7
+  },
+  "stores": {
+   "configuration": "external",
+   "n_stores": 0,
+   "Dq_each_ft2": 0.0
+  },
+  "spot_factor_max": 99.0,
+  "fold_fraction": 1.0,
+  "spot_reference_area_ft2": 1540,
+  "fuel": {
+   "density_lb_per_ft3": 50.1,
+   "wing_tank_fraction": 0.4,
+   "fuselage_tank_fraction": 0.4
+  },
+  "wing_area_fixed_ft2": 179.6,
+  "overall_length_ft": 39.3
+ },
+ "propulsion": {
+  "engine_type": "low_bypass_turbofan",
+  "n_engines": 1,
+  "T_SL_each_lbf": 5527,
+  "bypass_ratio": 0.75,
+  "TSFC_sl_dry_per_hr": 0.75,
+  "has_afterburner": false,
+  "engine_TW_ratio": 4.5,
+  "engine_len_k": 0.2,
+  "lapse_sigma_exp": 0.7,
+  "lapse_mach_a": 0.25,
+  "lapse_mach_b": 0.4,
+  "engine_mode": "fixed"
+ },
+ "weights": {
+  "structure_frac_of_WTO": 0.4166,
+  "systems_frac_of_WTO": 0.2006,
+  "fuel_system_frac_of_WTO": 0.0231,
+  "pylon_weight_each_lbf": 0,
+  "bay_structure_density_lbf_per_ft3": 0,
+  "store_weight_each_lbf": 0,
+  "fixed_payload_lbf": 466,
+  "reserve_fuel_frac_of_loaded": 0.16
+ },
+ "constraints": {
+  "conditions": [
+   {
+    "name": "cruise_30kft",
+    "type": "cruise",
+    "altitude_ft": 30000,
+    "mach": 0.7,
+    "stores_present": false
+   },
+   {
+    "name": "dash_M0p8_SL",
+    "type": "dash",
+    "altitude_ft": 0,
+    "mach": 0.8,
+    "stores_present": false,
+    "rating": "max"
+   },
+   {
+    "name": "climb_SL",
+    "type": "climb",
+    "altitude_ft": 0,
+    "mach": 0.3,
+    "G": 0.04,
+    "oei": false,
+    "stores_present": false
+   },
+   {
+    "name": "catapult_takeoff",
+    "type": "takeoff",
+    "altitude_ft": 0,
+    "distance_ft": 300,
+    "cat_credit": 0.5,
+    "stores_present": false,
+    "rating": "max"
+   },
+   {
+    "name": "arrested_landing",
+    "type": "landing",
+    "altitude_ft": 0,
+    "V_app_kts": 115,
+    "approach_margin": 1.1,
+    "stores_present": false
+   }
+  ]
+ },
+ "missions": {
+  "carrier_strike": {
+   "description": "PLACEHOLDER trainer mission: 700 nm total (2 x 350 nm) at M0.7/30kft, then 20 min reserve loiter. Real mission definition not published.",
+   "segments": [
+    {
+     "type": "takeoff"
+    },
+    {
+     "type": "climb",
+     "alt_ft": 30000,
+     "mach": 0.7
+    },
+    {
+     "type": "cruise",
+     "alt_ft": 30000,
+     "mach": 0.7,
+     "distance_nm": 350
+    },
+    {
+     "type": "cruise",
+     "alt_ft": 30000,
+     "mach": 0.7,
+     "distance_nm": 350
+    },
+    {
+     "type": "loiter",
+     "alt_ft": 10000,
+     "mach": 0.45,
+     "time_min": 10
+    },
+    {
+     "type": "landing"
+    }
+   ]
+  }
+ }
+}
