@@ -77,7 +77,7 @@
     "n_engines": 1,
     "T_SL_each_lbf": 13000,
     "bypass_ratio": 0.4,
-    "TSFC_sl_dry_per_hr": 0.78,
+    "TSFC_sl_dry_per_hr": 0.84,
     "has_afterburner": true,
     "engine_TW_ratio": 5.3,
     "engine_len_k": 0.29,
