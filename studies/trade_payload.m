@@ -1,6 +1,6 @@
 %% THW3 trade study: strike payload requirement
 % Lukas Sonnleitner, Avionics & Controls Lead, Team 11
-% Needs sizeTOGW.m and unitCostDAPCA.m in the same folder.
+% Needs sizeTOGW.m (src/disciplines/weights) and unitCostDAPCA.m (src/disciplines/cost) on the project path.
 clear; clc; close all;
 
 %% Requirements (RFP)
