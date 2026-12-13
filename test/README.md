@@ -47,3 +47,5 @@ Because most of the conditions were tested in the main sizing code as an output 
 * test\_SYS060\_stability\_all\_loadings.m
 * test\_SYS063\_mission\_modularity.m
 
+Section contribution: Harisankar Murugavel
+AI disclosure: The codes below were written with AI assistance and checked by the author
