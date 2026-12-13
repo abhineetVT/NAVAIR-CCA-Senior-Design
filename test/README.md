@@ -48,4 +48,10 @@ Because most of the conditions were tested in the main sizing code as an output 
 * test\_SYS063\_mission\_modularity.m
 
 Section contribution: Harisankar Murugavel
-AI disclosure: The codes below were written with AI assistance and checked by the author
+
+AI disclosure
+The code below was written with AI assistance and checked by the author
+
+* test_SUB013_weapons_bay_capacity.m
+* test_SUB039_structural_weight_allocation.m
+* test_SYS041_internal_carriage.m
