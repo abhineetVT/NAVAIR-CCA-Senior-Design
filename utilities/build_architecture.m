@@ -223,6 +223,7 @@ c = addComponent(avi.Architecture, {'VehicleSystems','MissionAvionics'});
 part(c(1), prof, b.systems, sprintf('Sizing code: %.2f x TOGW (flight controls, power, hydraulics, ECS, autonomy computing)', ...
      X2.requirements.weights.systems_frac_of_WTO), '');
 part(c(2), prof, X2.requirements.weights.fixed_payload_lbf, 'Sizing code fixed payload (RFP 1,000 lb allowance)', '');
+describe(c(2), 'Mission avionics and sensors. Counted as payload, not empty weight: OEW = Structure + VehicleSystems + Engine + FuelSystem + bay hardware.');
 linkReqs(c(1), rs, {'SUB-009','SUB-059','SUB-063','SUB-068','SUB-073','SUB-074','SUB-075','SUB-076','SUB-090'});
 linkReqs(c(2), rs, {'SUB-003','SUB-008','SUB-012','SUB-060','SUB-061','SUB-062','SUB-064','SUB-065','SUB-066','SUB-067','SUB-087','SUB-093'});
 v = variant(c(1).Architecture, 'FlightComputer', {'Duplex','Triplex'}, 2, prof, ...
@@ -246,11 +247,11 @@ func = systemcomposer.createModel('functional_arch');
 applyProfile(func, prof);
 F = {
  'LaunchFromCarrier',       'KPR-2', {'SYS-007','SYS-011','SYS-012','SYS-028','SYS-055','SYS-059'}, {'Airframe/LandingGearAndHook','Propulsion','Aerodynamics'};
- 'FlyTheMission',           'KPR-4', {'SYS-001','SYS-020','SYS-021','SYS-022','SYS-023','SYS-024','SYS-025','SYS-037','SYS-067'}, {'Aerodynamics','Propulsion'};
+ 'FlyTheMission',           'KPR-4', {'SYS-001','SYS-020','SYS-021','SYS-022','SYS-023','SYS-024','SYS-025','SYS-037','SYS-067'}, {'Aerodynamics','Propulsion','Propulsion/FuelSystem','Avionics/VehicleSystems','MissionAndAutonomy'};
  'CarryAndReleaseWeapons',  'KPR-5', {'SYS-016','SYS-017','SYS-018','SYS-019','SYS-027','SYS-041','SYS-046','SYS-062','SYS-063'}, {'Airframe/WeaponsCarriage','Avionics/MissionAvionics','MissionAndAutonomy'};
- 'RecoverAboardShip',       'KPR-3', {'SYS-010','SYS-013','SYS-014','SYS-015','SYS-029','SYS-036','SYS-057','SYS-058'}, {'Airframe/LandingGearAndHook','Avionics','Aerodynamics','MissionAndAutonomy'};
- 'StowOnDeck',              'KPR-1', {'SYS-008','SYS-032','SYS-033','SYS-034','SYS-035','SYS-056','SYS-065'}, {'Airframe/WingFold','Aerodynamics'};
- 'SurviveTheThreat',        '',      {'SYS-042','SYS-043','SYS-044','SYS-045'}, {'Airframe','Propulsion/Inlet','Avionics'}};
+ 'RecoverAboardShip',       'KPR-3', {'SYS-010','SYS-013','SYS-014','SYS-015','SYS-029','SYS-036','SYS-057','SYS-058'}, {'Airframe/LandingGearAndHook','Avionics','Aerodynamics','MissionAndAutonomy','Propulsion'};
+ 'StowOnDeck',              'KPR-1', {'SYS-008','SYS-032','SYS-033','SYS-034','SYS-035','SYS-056','SYS-065'}, {'Airframe/WingFold','Aerodynamics','Airframe/LandingGearAndHook'};
+ 'SurviveTheThreat',        '',      {'SYS-042','SYS-043','SYS-044','SYS-045'}, {'Airframe','Airframe/WeaponsCarriage','Propulsion/Inlet','Avionics/MissionAvionics'}};
 fc = addComponent(func.Architecture, F(:,1)');
 for k = 1:size(F,1)
     stamp(fc(k), prof, 'Function', {'KPR', F{k,2}});
