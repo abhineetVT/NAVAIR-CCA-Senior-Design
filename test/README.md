@@ -1,44 +1,49 @@
-One MATLAB unit test per requirement. Verified by Lukas Sonnleitner.
+One MATLAB unit test per requirement.
+
+
+
+Section 1 Contribution: Lukas Sonnleitner
 
 AI disclosure
 
 Because most of the conditions were tested in the main sizing code as an output in the command window, and then manually checked, no dedicated test functions had been written prior to this assignment. As a result, to conform to the rubric requirements, the following was generated with AI to match some individual requirements:
 
-- test_SUB003_LRU_TRL.m
-- test_SUB004_actuation_redundancy.m
-- test_SUB008_avionics_data_buses.m
-- test_SUB009_JPALS_receiver_datalink.m
-- test_SUB012_mission_bay_allocation.m
-- test_SUB055_FCC_redundancy.m
-- test_SUB056_control_loop_margins.m
-- test_SUB057_approach_control_power.m
-- test_SUB058_glide_path_control.m
-- test_SUB059_air_data_inertial_redundancy.m
-- test_SUB060_open_mission_architecture.m
-- test_SUB061_mission_sensors.m
-- test_SUB062_avionics_growth_margin.m
-- test_SUB063_built_in_test.m
-- test_SUB064_LOS_command_link.m
-- test_SUB065_BLOS_link.m
-- test_SUB066_Link16.m
-- test_SUB067_emission_control.m
-- test_SUB068_GPS_denied_navigation.m
-- test_SUB071_software_assurance.m
-- test_SUB072_weapons_release_interlock.m
-- test_SUB073_electrical_generation.m
-- test_SUB074_emergency_power.m
-- test_SUB076_actuation_power.m
-- test_SUB078_store_interface_1760.m
-- test_SUB093_EW_provisions.m
-- test_SYS009_reserved_SWAPC_MD5.m
-- test_SYS010_JPALS_auto_landing.m
-- test_SYS016_avionics_weight_A2A.m
-- test_SYS018_avionics_weight_strike.m
-- test_SYS044_EW_self_protection.m
-- test_SYS045_cyber_survivability.m
-- test_SYS046_weapons_release_authority.m
-- test_SYS048_control_modes_handover.m
-- test_SYS052_E3_HERO.m
-- test_SYS058_crosswind_airwake_recovery.m
-- test_SYS060_stability_all_loadings.m
-- test_SYS063_mission_modularity.m
+* test\_SUB003\_LRU\_TRL.m
+* test\_SUB004\_actuation\_redundancy.m
+* test\_SUB008\_avionics\_data\_buses.m
+* test\_SUB009\_JPALS\_receiver\_datalink.m
+* test\_SUB012\_mission\_bay\_allocation.m
+* test\_SUB055\_FCC\_redundancy.m
+* test\_SUB056\_control\_loop\_margins.m
+* test\_SUB057\_approach\_control\_power.m
+* test\_SUB058\_glide\_path\_control.m
+* test\_SUB059\_air\_data\_inertial\_redundancy.m
+* test\_SUB060\_open\_mission\_architecture.m
+* test\_SUB061\_mission\_sensors.m
+* test\_SUB062\_avionics\_growth\_margin.m
+* test\_SUB063\_built\_in\_test.m
+* test\_SUB064\_LOS\_command\_link.m
+* test\_SUB065\_BLOS\_link.m
+* test\_SUB066\_Link16.m
+* test\_SUB067\_emission\_control.m
+* test\_SUB068\_GPS\_denied\_navigation.m
+* test\_SUB071\_software\_assurance.m
+* test\_SUB072\_weapons\_release\_interlock.m
+* test\_SUB073\_electrical\_generation.m
+* test\_SUB074\_emergency\_power.m
+* test\_SUB076\_actuation\_power.m
+* test\_SUB078\_store\_interface\_1760.m
+* test\_SUB093\_EW\_provisions.m
+* test\_SYS009\_reserved\_SWAPC\_MD5.m
+* test\_SYS010\_JPALS\_auto\_landing.m
+* test\_SYS016\_avionics\_weight\_A2A.m
+* test\_SYS018\_avionics\_weight\_strike.m
+* test\_SYS044\_EW\_self\_protection.m
+* test\_SYS045\_cyber\_survivability.m
+* test\_SYS046\_weapons\_release\_authority.m
+* test\_SYS048\_control\_modes\_handover.m
+* test\_SYS052\_E3\_HERO.m
+* test\_SYS058\_crosswind\_airwake\_recovery.m
+* test\_SYS060\_stability\_all\_loadings.m
+* test\_SYS063\_mission\_modularity.m
+
