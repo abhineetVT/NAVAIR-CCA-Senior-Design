@@ -18,7 +18,7 @@ Opening the project sets the MATLAB path, creates the output folders, loads the 
 | Folder | What is in it |
 |---|---|
 | `requirements/` | `requirements.slreqx`: RFP, system (SYS), subsystem (SUB) and flight-test (FT) requirements, each with source, owner, verification method and rationale |
-| `platform/` | `top_level_arch.slx`: System Composer physical decomposition of X2, with variant components for every option we considered |
+| `platform/` | System Composer architecture (RFLP): `functional_arch.slx` (functions as a mission thread), `top_level_arch.slx` (X1/X2/X3 concept variant; X2 broken into Aerodynamics, Airframe, Propulsion, Avionics, Mission and autonomy, with variant components for the options we considered and typed interfaces between them), `F_to_P.mldatx` (function-to-part allocation). Rebuilt from the sizing results by `utilities/build_architecture.m` |
 | `test/` | `test_<reqID>_<description>.m`: MATLAB unit tests, each linked to its requirement as *Verified By*. Run all with `runtests("test")` |
 | `src/sizing/` | Constraint analysis (`constraints/`), mission analysis (`mission/`), sizing loop (`sizing_mainloop`, `sizing_pass`), spot factor. Entry point: `run_demo` (runs X2) |
 | `src/disciplines/` | `aerodynamics/` (incl. airfoil tools), `geometry/` (incl. OpenVSP X2 models), `propulsion/`, `weights/`, `stability_control/`, `subsystems/` (avionics design baseline), `cost/`, `survivability/` (RCS), `structures/`, `performance/` |
@@ -59,3 +59,11 @@ Generated figures and CSVs are written to `studies/results/`.
 ## AI use
 
 Where AI tools helped write code, a comment in that file says so (see `trade_payload.m` and `unitCostDAPCA.m`).
+
+**Architecture model (`platform/`).** Kapil Kulkarni built the System Composer model with an AI assistant (Claude). It was an iterative, back-and-forth process rather than a one-shot generation:
+
+- **Platform modeling.** We agreed on the structure first: a lean RFLP model limited to what we presented at CoDR, with the X2 broken into groups that mirror our subteams (Aerodynamics, Airframe, Propulsion, Avionics, Mission and autonomy) and the options from our trades as variant components. The AI wrote `utilities/build_architecture.m`, which builds `top_level_arch.slx` from the saved sizing results and engine data, so the model updates when the sizing is rerun. We rebuilt and reviewed it in MATLAB several times, fixing problems we found along the way (stereotype data lost on save, stray default variant choices, overlapping layout).
+- **Requirements.** The script links each SYS and SUB requirement to the function or part that meets it, and skips requirements marked Not applicable. We checked the links in the Requirements perspective.
+- **Functional architecture.** `functional_arch.slx` holds six functions (launch, fly the mission, carry and release weapons, recover, stow, survive) connected as a mission thread, and `F_to_P.mldatx` allocates them to the physical parts. We reviewed the allocation and decided the changes to it ourselves.
+
+We checked the values in the model against the sizing output (weights, fuel, radius, engine data). Design decisions in the model are the team's, taken from our CoDR.
