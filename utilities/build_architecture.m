@@ -5,11 +5,13 @@
 %
 %   Builds, in platform/:
 %     GobbleworksProfile.xml  stereotypes (mass, concept metrics, engine data, aero data)
-%     functional_arch.slx     F: six functions, linked to SYS requirements
+%     functional_arch.slx     F: six functions as a mission thread, linked to SYS requirements
 %     top_level_arch.slx      L+P: X1/X2/X3 concept variant; X2 split into
 %                             Aerodynamics, Airframe, Propulsion, Avionics,
 %                             Mission and autonomy, with options as variants;
 %                             SUB requirements linked to the parts
+%                             typed interfaces (fuel, power, commands,
+%                             telemetry, store control) between the parts
 %     F_to_P.mldatx           allocation of functions to X2's parts
 %
 %   Numbers come from the sizing code's saved results
@@ -242,6 +244,44 @@ linkReqs(x2, rs, {'SYS-002','SYS-003','SYS-004','SYS-005','SYS-006','SYS-009','S
     'SYS-040','SYS-047','SYS-048','SYS-049','SYS-050','SYS-051','SYS-052','SYS-053','SYS-054','SYS-060', ...
     'SYS-061','SYS-064','SYS-066','SUB-020','SUB-091','SUB-092','SUB-095'});
 
+%% ================= Interfaces =================
+% Typed connections between X2's parts (agreed set, CoDR depth).
+I = phys.InterfaceDictionary;
+iface = struct();
+iface.Fuel              = mkIface(I, 'Fuel',              {'FlowRate','double','lbm/s'; 'Pressure','double','psi'});
+iface.ElectricalPower   = mkIface(I, 'ElectricalPower',   {'Voltage','double','V'; 'Current','double','A'});
+iface.HydraulicPower    = mkIface(I, 'HydraulicPower',    {'Pressure','double','psi'; 'FlowRate','double','gal/min'});
+iface.SurfaceCommands   = mkIface(I, 'SurfaceCommands',   {'DeflectionCmd','double','deg'});
+iface.ThrottleCommand   = mkIface(I, 'ThrottleCommand',   {'ThrottleSetting','double',''});
+iface.CommandAndTelemetry = mkIface(I, 'CommandAndTelemetry', {'MessageRate','double','Hz'; 'Latency','double','s'});
+iface.StoreControl      = mkIface(I, 'StoreControl',      {'StationSelect','uint8',''; 'ReleaseConsent','boolean',''});
+
+B = 'top_level_arch/AirVehicle/X2_Fulmar/';
+Pth = @(s) lookup(phys, 'Path', [B s]);
+% 1. Fuel: FuelSystem -> Engine (inside Propulsion)
+wire(Pth('Propulsion/FuelSystem'), 'Fuel', Pth('Propulsion/Engine'), 'Fuel', iface.Fuel);
+% Engine-driven power and FADEC, brought out to the Propulsion boundary
+up(Pth('Propulsion/Engine'), Pth('Propulsion'), 'ElectricalPower', 'out', iface.ElectricalPower);
+up(Pth('Propulsion/Engine'), Pth('Propulsion'), 'HydraulicPower',  'out', iface.HydraulicPower);
+up(Pth('Propulsion/Engine'), Pth('Propulsion'), 'ThrottleCommand', 'in',  iface.ThrottleCommand);
+% VehicleSystems and MissionAvionics, brought out to the Avionics boundary
+up(Pth('Avionics/VehicleSystems'),  Pth('Avionics'), 'ElectricalPower', 'in',  iface.ElectricalPower);
+up(Pth('Avionics/VehicleSystems'),  Pth('Avionics'), 'SurfaceCommands', 'out', iface.SurfaceCommands);
+up(Pth('Avionics/VehicleSystems'),  Pth('Avionics'), 'ThrottleCommand', 'out', iface.ThrottleCommand);
+up(Pth('Avionics/MissionAvionics'), Pth('Avionics'), 'Commands',        'in',  iface.CommandAndTelemetry);
+up(Pth('Avionics/MissionAvionics'), Pth('Avionics'), 'Telemetry',       'out', iface.CommandAndTelemetry);
+up(Pth('Avionics/MissionAvionics'), Pth('Avionics'), 'StoreControl',    'out', iface.StoreControl);
+% Weapons carriage receives store control at the Airframe boundary
+up(Pth('Airframe/WeaponsCarriage'), Pth('Airframe'), 'StoreControl', 'in', iface.StoreControl);
+% 2-7. Group-to-group connections at the X2 level
+wire(Pth('Propulsion'), 'ElectricalPower', Pth('Avionics'), 'ElectricalPower', iface.ElectricalPower);
+wire(Pth('Propulsion'), 'HydraulicPower',  Pth('Aerodynamics'), 'HydraulicPower', iface.HydraulicPower);
+wire(Pth('Avionics'),   'SurfaceCommands', Pth('Aerodynamics'), 'SurfaceCommands', iface.SurfaceCommands);
+wire(Pth('Avionics'),   'ThrottleCommand', Pth('Propulsion'), 'ThrottleCommand', iface.ThrottleCommand);
+wire(Pth('MissionAndAutonomy'), 'Commands', Pth('Avionics'), 'Commands', iface.CommandAndTelemetry);
+wire(Pth('Avionics'),   'Telemetry',       Pth('MissionAndAutonomy'), 'Telemetry', iface.CommandAndTelemetry);
+wire(Pth('Avionics'),   'StoreControl',    Pth('Airframe'), 'StoreControl', iface.StoreControl);
+
 %% ================= Functional model =================
 func = systemcomposer.createModel('functional_arch');
 applyProfile(func, prof);
@@ -257,6 +297,15 @@ for k = 1:size(F,1)
     stamp(fc(k), prof, 'Function', {'KPR', F{k,2}});
     linkReqs(fc(k), rs, F{k,3});
 end
+
+% Mission thread: Launch -> Fly -> Weapons -> Recover -> Stow; Survive alongside Fly
+FI = func.InterfaceDictionary;
+ms = mkIface(FI, 'MissionState', {'Phase','uint8',''});
+wire(fc(1), 'Out', fc(2), 'In', ms);
+wire(fc(2), 'Out', fc(3), 'In', ms);
+wire(fc(3), 'Out', fc(4), 'In', ms);
+wire(fc(4), 'Out', fc(5), 'In', ms);
+wire(fc(2), 'ThreatExposure', fc(6), 'In', ms);
 
 %% Check stereotypes before anything is saved
 bad = {};
@@ -443,6 +492,65 @@ function arrangeAll(mdl)
     for k = 1:numel(p)
         try, Simulink.BlockDiagram.arrangeSystem(p{k}); catch, end
     end
+end
+
+function ifc = mkIface(dict, name, elems)
+    ifc = [];
+    try
+        ifc = addInterface(dict, name);
+        for k = 1:size(elems, 1)
+            args = {'Type', elems{k,2}};
+            if ~isempty(elems{k,3}), args = [args, {'Units', elems{k,3}}]; end %#ok<AGROW>
+            addElement(ifc, elems{k,1}, args{:});
+        end
+    catch e, note(['interface ' name], e); end
+end
+
+function cp = port(comp, name, dir, ifc)
+    % component port on comp (created if missing); on a variant the port is
+    % also added to every choice, since choices connect by port name
+    cp = safePort(comp, name);
+    if ~isempty(cp), return, end
+    try
+        ap = addPort(comp.Architecture, name, dir);
+        if ~isempty(ifc), setInterface(ap, ifc); end
+        if isa(comp, 'systemcomposer.arch.VariantComponent')
+            cs = getChoices(comp);
+            for i = 1:numel(cs)
+                if isempty(safePort(cs(i), name))
+                    cap = addPort(cs(i).Architecture, name, dir);
+                    if ~isempty(ifc), setInterface(cap, ifc); end
+                end
+            end
+        end
+        cp = safePort(comp, name);
+    catch e, note(['port ' name ' on ' comp.Name], e); cp = [];
+    end
+end
+
+function cp = safePort(comp, name)
+    try, cp = getPort(comp, name); catch, cp = []; end
+end
+
+function wire(src, sname, dst, dname, ifc)
+    % connect two sibling components
+    a = port(src, sname, 'out', ifc);
+    b = port(dst, dname, 'in', ifc);
+    if isempty(a) || isempty(b), return, end
+    try, connect(a, b);
+    catch e, note(sprintf('connect %s.%s -> %s.%s', src.Name, sname, dst.Name, dname), e); end
+end
+
+function up(child, parent, name, dir, ifc)
+    % carry a child's port out to its parent's boundary
+    cp = port(child, name, dir, ifc);
+    pp = port(parent, name, dir, ifc);
+    if isempty(cp) || isempty(pp), return, end
+    try
+        ps = parent.Architecture.Ports;
+        bp = ps(strcmp({ps.Name}, name));
+        if strcmp(dir, 'out'), connect(cp, bp); else, connect(bp, cp); end
+    catch e, note(sprintf('route %s.%s to %s boundary', child.Name, name, parent.Name), e); end
 end
 
 function out = ternary(c, a, b)
