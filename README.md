@@ -58,4 +58,12 @@ Generated figures and CSVs are written to `studies/results/`.
 
 Where AI tools helped write code, a comment in that file says so (see `trade_payload.m` and `unitCostDAPCA.m`).
 
+**Architecture model (`platform/`).** Kapil Kulkarni built the System Composer model with an AI assistant (Claude). It was an iterative, back-and-forth process rather than a one-shot generation:
+
+- **Platform modeling.** We agreed on the structure first: a lean RFLP model limited to what we presented at CoDR, with the X2 broken into groups that mirror our subteams (Aerodynamics, Airframe, Propulsion, Avionics, Mission and autonomy) and the options from our trades as variant components. The AI wrote `utilities/build_architecture.m`, which builds `top_level_arch.slx` from the saved sizing results and engine data, so the model updates when the sizing is rerun. We rebuilt and reviewed it in MATLAB several times, fixing problems we found along the way (stereotype data lost on save, stray default variant choices, overlapping layout).
+- **Requirements.** The script links each SYS and SUB requirement to the function or part that meets it, and skips requirements marked Not applicable. We checked the links in the Requirements perspective.
+- **Functional architecture.** `functional_arch.slx` holds six functions (launch, fly the mission, carry and release weapons, recover, stow, survive) connected as a mission thread, and `F_to_P.mldatx` allocates them to the physical parts. We reviewed the allocation and decided the changes to it ourselves.
+
+We checked the values in the model against the sizing output (weights, fuel, radius, engine data). Design decisions in the model are the team's, taken from our CoDR.
+
 **Avionics & Controls (Lukas Sonnleitner).** Claude helped write the 38 requirement tests in `test/` (file names listed in `test/README.md`), the simplified stability code (`cca_*`), the simplified RCS scripts (`rcs_calculation.m`, `rcs_plots.m`), `x2_mass_table.csv` and `x2_avionics_baseline.m`. The baseline and mass table hold only values from our CoDR and OpenVSP layout; where a test needs a design decision we have not made, it is marked incomplete rather than passed.
