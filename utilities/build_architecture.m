@@ -101,7 +101,7 @@ top = phys.Architecture;
 
 % --- Concept variant (L), metrics from the sizing results
 conc = addVariantComponent(top, 'AirVehicle');
-cc = addChoice(conc, {'X1_Conventional', 'X2_Fulmar', 'X3_EdgeAligned'});
+cc = addChoices(conc, {'X1_Conventional', 'X2_Fulmar', 'X3_EdgeAligned'});
 describe(conc, ['Concept down-select (CoDR slides 15-21). All three sized by the same code to the 500 nm strike mission. ' ...
     'Selected: X2_Fulmar. Trade studies: studies/excel/MoM_weights.xlsx; src/sizing/run_demo.m']);
 linkStudy(conc, 'studies/excel/MoM_weights.xlsx', 'Concept MoM weights');
@@ -118,7 +118,7 @@ for k = 1:3
         {'RCS_mean_dBsm', rcs.(keys{k}).meanDb}, {'RCS_frontal_median_m2', rcs.(keys{k}).frontMed}, ...
         {'UnitCost_USDM', cost(k)}, {'DecisionScore', score(k)}, ...
         {'SizingRun', sprintf('%s, %s', o.meta.json_name, o.meta.run_time)});
-    stamp(cc(k), prof, 'PhysicalComponent', {'Status', stat{k}}, ...
+    stamp(cc(k), prof, 'PhysicalComponent', {'Mass_lb', fp.OEW}, {'Status', stat{k}}, ...
         {'Source','Sizing results .mat; RCS csv; unit cost CoDR slide 18; score CoDR slide 19'});
 end
 if X1.requirements.propulsion.TSFC_sl_dry_per_hr ~= X2.requirements.propulsion.TSFC_sl_dry_per_hr
@@ -193,7 +193,7 @@ linkReqs(v, rs, {'SUB-006','SUB-037','SUB-051'});
 % Propulsion
 eng = {'F100_PW_100','F100-PW-100'; 'F100_PW_220U','F100-PW-220U'; 'F110_GE_129','F110-GE-129'; 'F414','F414-GE-100'};
 v = addVariantComponent(prop.Architecture, 'Engine');
-ec = addChoice(v, eng(:,1)');
+ec = addChoices(v, eng(:,1)');
 describe(v, ['One F414 (CoDR slides 14, 24). Selected: F414. Option data from the engine trade inputs ' ...
     '(src/data/aircraft/cca_requirements_<engine>.json); trade study studies/Propulsion_Graphs.m']);
 for k = 1:4
@@ -202,7 +202,7 @@ for k = 1:4
     stamp(ec(k), prof, 'EngineOption', {'Thrust_SL_dry_lbf', p.T_SL_each_lbf}, {'TSFC_dry_per_hr', p.TSFC_sl_dry_per_hr}, ...
         {'EngineTW', p.engine_TW_ratio}, {'DryWeight_lb', p.T_SL_each_lbf / p.engine_TW_ratio}, ...
         {'HasAfterburner', mat2str(logical(p.has_afterburner))});
-    stamp(ec(k), prof, 'PhysicalComponent', {'Status', ternary(k == 4, 'Selected', 'Considered')}, ...
+    stamp(ec(k), prof, 'PhysicalComponent', {'Status', ternary(k == 4, 'Selected', 'Considered')}, {'TradeStudy', 'studies/Propulsion_Graphs.m'}, ...
         {'Source', ['src/data/aircraft/cca_requirements_' eng{k,2} '.json']});
 end
 stamp(ec(4), prof, 'PhysicalComponent', {'Mass_lb', b.engines}, ...
@@ -267,6 +267,7 @@ if ~isempty(bad)
     error(['Stereotypes did not apply to: %s. Nothing saved. Check that ' ...
            'GobbleworksProfile is loaded (team11_main.prj open).'], strjoin(bad, ', '));
 end
+arrangeAll('top_level_arch'); arrangeAll('functional_arch');
 save(phys); save(func);
 
 %% Allocation F -> P
@@ -338,7 +339,8 @@ function stamp(c, prof, st, varargin)
     for k = 1:numel(varargin)
         nm = varargin{k}{1}; val = varargin{k}{2};
         if ischar(val) || isstring(val), expr = ['"' strrep(char(val), '"', '''') '"'];
-        else, expr = num2str(val, 10); end
+        elseif abs(val) >= 100, expr = num2str(round(val));
+        else, expr = num2str(round(val, 4, 'significant')); end
         try, setProperty(c, [full '.' nm], expr);
         catch e, note(['property ' nm ' on ' c.Name], e); end
     end
@@ -350,7 +352,7 @@ end
 
 function v = variant(arch, name, choices, active, prof, desc, study)
     v = addVariantComponent(arch, name);
-    ch = addChoice(v, choices);
+    ch = addChoices(v, choices);
     % Stereotypes can't go on a variant block itself, so its status lives in
     % the description and on the choices.
     describe(v, sprintf('%s Selected: %s. Basis: %s', desc, choices{active}, study));
@@ -358,6 +360,19 @@ function v = variant(arch, name, choices, active, prof, desc, study)
         stamp(ch(k), prof, 'PhysicalComponent', {'Status', ternary(k == active, 'Selected', 'Considered')}, {'TradeStudy', study});
     end
     setActive(v, ch(active));
+end
+
+function ch = addChoices(v, names)
+    % addVariantComponent starts with a default 'Component' choice; remove
+    % anything that is not one of the options we asked for
+    ch = addChoice(v, names);
+    cs = getChoices(v);
+    for i = 1:numel(cs)
+        x = cs(i);
+        if ~any(strcmp(x.Name, names))
+            try, destroy(x); catch e, note(['remove default choice in ' v.Name], e); end
+        end
+    end
 end
 
 function c = choice(v, k)
@@ -380,6 +395,10 @@ function linkReqs(c, rs, ids)
     for k = 1:numel(ids)
         r = find(rs, 'Type', 'Requirement', 'Id', ids{k});
         if isempty(r), note(['link ' c.Name], MException('a:b', '%s not in requirements', ids{k})); continue, end
+        st = getAttribute(r, 'Status');
+        if any(strcmp(st, {'Not applicable', 'Superseded'}))
+            note(['link ' c.Name], MException('a:b', '%s skipped (status: %s)', ids{k}, st)); continue
+        end
         try, L = slreq.createLink(c, r); L.Type = 'Implement';
         catch e, note(['link ' c.Name ' -> ' ids{k}], e); end
     end
@@ -415,6 +434,14 @@ function flushStudies(~)
         catch e, note(['study link ' c.Name ' -> ' relPath], e); end
     end
     ARCH_STUDIES(cell(0, 3));
+end
+
+function arrangeAll(mdl)
+    % auto-layout every level, including inactive variant choices
+    p = [{mdl}; find_system(mdl, 'LookUnderMasks', 'all', 'MatchFilter', @Simulink.match.allVariants, 'BlockType', 'SubSystem')];
+    for k = 1:numel(p)
+        try, Simulink.BlockDiagram.arrangeSystem(p{k}); catch, end
+    end
 end
 
 function out = ternary(c, a, b)
