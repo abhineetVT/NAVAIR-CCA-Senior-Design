@@ -1,0 +1,89 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>X2 Fulmar component hierarchy</title><style>body{font-family:Arial,sans-serif;margin:24px;max-width:1200px}table{border-collapse:collapse;width:100%;font-size:13px}td,th{border:1px solid #bbb;padding:4px 6px;vertical-align:top}th{background:#e8eef7;text-align:left}tr.na td{color:#999}ul{line-height:1.5}.sel{font-weight:bold}.opt{color:#666}.req{border-top:1px solid #ddd;margin:10px 0}.attr{width:auto}.attr th{width:170px;background:#f4f6fa}</style></head><body>
+<h1>X2 (XMQ-28 Fulmar) component hierarchy</h1>
+<p>Physical breakdown from <code>platform/top_level_arch.slx</code>. 
+Variant components list every option considered; the selected option is marked. 
+Mass and status come from the GobbleworksProfile stereotypes (sizing results).</p>
+<ul>
+<li><b>AirVehicle</b> <i>(variant: options considered)</i> &mdash; mass 10263 lb, Selected (PSC)<ul>
+<li class="opt">X1_Conventional &mdash; mass 10884 lb, Not selected</li>
+<li class="sel">X2_Fulmar &#10004; selected &mdash; mass 10263 lb, Selected (PSC)</li>
+<ul>
+<li><b>Aerodynamics</b>
+<ul>
+<li><b>Empennage</b> <i>(variant: options considered)</i> &mdash; Selected<ul>
+<li class="sel">Conventional_TwinCanted &#10004; selected &mdash; Selected</li>
+<li class="opt">Tailless_DiffDrag &mdash; Considered</li>
+<li class="opt">VTail &mdash; Considered</li>
+</ul></li>
+<li><b>HighLiftFlaps</b> &mdash; Selected
+</li>
+<li><b>Wing</b> &mdash; Selected
+</li>
+</ul>
+</li>
+<li><b>Airframe</b>
+<ul>
+<li><b>LandingGearAndHook</b> &mdash; Selected
+</li>
+<li><b>PrimaryMaterial</b> <i>(variant: options considered)</i> &mdash; Selected<ul>
+<li class="opt">Aluminum &mdash; Considered</li>
+<li class="sel">CFRP_with_Ti_hot_and_high_load &#10004; selected &mdash; Selected</li>
+<li class="opt">Titanium &mdash; Considered</li>
+</ul></li>
+<li><b>Structure</b> &mdash; mass 4895 lb, Selected
+</li>
+<li><b>WeaponsCarriage</b> <i>(variant: options considered)</i> &mdash; mass 288 lb, Selected<ul>
+<li class="opt">ExternalPylons &mdash; Considered</li>
+<li class="opt">Hybrid &mdash; Considered</li>
+<li class="sel">InternalBay &#10004; selected &mdash; mass 288 lb, Selected</li>
+</ul></li>
+<li><b>WingFold</b> <i>(variant: options considered)</i> &mdash; Selected<ul>
+<li class="opt">MidSpanHinge &mdash; Considered</li>
+<li class="sel">NoFold &#10004; selected &mdash; Selected</li>
+<li class="opt">OutboardHinge &mdash; Considered</li>
+</ul></li>
+</ul>
+</li>
+<li><b>Avionics</b>
+<ul>
+<li><b>MissionAvionics</b> &mdash; mass 1000 lb, Selected
+</li>
+<li><b>VehicleSystems</b> &mdash; mass 2357 lb, Selected
+<ul>
+<li><b>FlightComputer</b> <i>(variant: options considered)</i> &mdash; Selected<ul>
+<li class="opt">Duplex &mdash; Considered</li>
+<li class="sel">Triplex &#10004; selected &mdash; Selected</li>
+</ul></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><b>MissionAndAutonomy</b>
+<ul>
+<li><b>AutonomySoftware</b> &mdash; Selected
+</li>
+<li><b>OperatorControl_MD5</b> &mdash; Selected
+</li>
+</ul>
+</li>
+<li><b>Propulsion</b>
+<ul>
+<li><b>Engine</b> <i>(variant: options considered)</i> &mdash; mass 2453 lb, Selected<ul>
+<li class="opt">F100_PW_100 &mdash; Considered</li>
+<li class="opt">F100_PW_220U &mdash; Considered</li>
+<li class="opt">F110_GE_129 &mdash; Considered</li>
+<li class="sel">F414 &#10004; selected &mdash; mass 2453 lb, Selected</li>
+</ul></li>
+<li><b>FuelSystem</b> &mdash; mass 272 lb, Selected
+</li>
+<li><b>Inlet</b> <i>(variant: options considered)</i> &mdash; Selected<ul>
+<li class="opt">Bottom &mdash; Considered</li>
+<li class="sel">Side_SDuct &#10004; selected &mdash; Selected</li>
+<li class="opt">TopLowProfile &mdash; Considered</li>
+</ul></li>
+</ul>
+</li>
+</ul>
+<li class="opt">X3_EdgeAligned &mdash; mass 12516 lb, Not selected</li>
+</ul></li>
+</ul></body></html>
