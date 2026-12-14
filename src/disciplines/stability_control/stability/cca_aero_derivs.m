@@ -1,84 +1,37 @@
 function d = cca_aero_derivs(ac, x_cg, M, CL, df)
-%CCA_AERO_DERIVS  Stability derivatives (per rad) about a CG at station x_cg
-%   (ft), Mach M, lift coefficient CL and symmetric flaperon setting df (rad).
-%   Only what the CG-shift and Dutch roll analysis needs: the longitudinal
-%   terms for the neutral point and approach speed, and the lateral-
-%   directional stability derivatives for the A matrix.
-%
-%   Conceptual-design estimates (strip theory, lifting line, DATCOM-style
-%   correlations) until the VSPAERO stability run replaces them.
-%   Axes: x forward, y right, z down. p_hat = p*b/(2V), r_hat = r*b/(2V).
+%CCA_AERO_DERIVS  VSPAERO stability derivatives (per rad) moved to a CG at
+%   station x_cg (ft from nose, x aft), with the flaperons at df (rad).
+%   The VSPAERO table is for one condition (M 0.15, alpha 14 deg), so M and
+%   CL are not used; they stay in the call so the requirement tests run.
+%   Lateral terms are in stability axes at alpha_run.
 
-%% lift-curve slopes, Helmbold [C: Raymer Eq. 12.6, same form as CcaAero.m]
-beta = sqrt(1 - M^2);
-CLa_w = 2*pi*ac.AR/(2 + sqrt(4 + (ac.AR*beta)^2*(1 + tan(ac.sweep_c4)^2/beta^2)));
-CLa_w0 = 2*pi*ac.AR/(2 + sqrt(4 + ac.AR^2*(1 + tan(ac.sweep_c4)^2)));
-CLa_h = 2*pi*ac.AR_h/(2 + sqrt(4 + (ac.AR_h*beta)^2*(1 + tan(ac.sweep_c4_h)^2/beta^2)));
-CLa_v = 2*pi*ac.AR_v/(2 + sqrt(4 + (ac.AR_v*beta)^2*(1 + tan(ac.sweep_c4_v)^2/beta^2)));
+D = ac.x_ref - x_cg; % ft, x_ref is aft of the CG when D > 0
 
-%% downwash at the stabilator [C: USAF DATCOM 4.4.1]
-KA = 1/ac.AR - 1/(1 + ac.AR^1.7);
-Kl = (10 - 3*ac.lam)/7;
-lH = ac.x_ac_h - ac.x_ac_w; % ft, wing c/4 to tail c/4
-hH = ac.z_h - ac.z_w; % ft, tail height above the wing root chord
-KH = (1 - abs(hH/ac.b))/(2*lH/ac.b)^(1/3);
-deda = 4.44*(KA*Kl*KH*sqrt(cos(ac.sweep_c4)))^1.19*(CLa_w/CLa_w0);
+%% longitudinal, moved from x_ref to the CG
+d.CL0 = ac.CL0 + ac.dCL0_flap*df/ac.df_land;
+d.CLa = ac.CLa;
+d.CLq = ac.CLq;
+d.CLds = ac.CLds;
+Cm0_ref = ac.Cm0 + ac.dCm0_flap*df/ac.df_land;
+d.Cm0 = Cm0_ref - d.CL0*D/ac.cbar; % lift at x_ref, aft of the CG, pitches nose down
+d.Cma = ac.Cma - ac.CLa*D/ac.cbar;
+d.Cmds = ac.Cmds - ac.CLds*D/ac.cbar;
+d.Cmq = ac.Cmq; % moment transfer of the rate term not applied, D is under 0.5 ft
+d.x_np = ac.x_ref - ac.Cma*ac.cbar/ac.CLa; % ft, stick-fixed neutral point, same for any CG
 
-%% flaperon lift at the landing setting [C: thin-airfoil flap theory]
-th = acos(2*ac.fl_cf - 1);
-tau_f = (1 - (th - sin(th))/pi)*ac.flap_k;
-xcp_f = 0.25 + 0.5*sin(th)*(1 - cos(th))/(2*(pi - th + sin(th))); % chord fraction where the flap lift acts
-y1 = ac.fl_eta_in*ac.b/2;
-y2 = ac.fl_eta_out*ac.b/2;
-cint = @(y) ac.cr*(y - (1 - ac.lam)*y^2/ac.b); % integral of c(y) dy
-S_fl = 2*(cint(y2) - cint(y1)); % ft^2, flapped wing area
-ym = 0.5*(y1 + y2);
-c_ym = ac.cr*(1 - (1 - ac.lam)*2*ym/ac.b);
-x_cp_flap = ac.x_LE_root + ym*tan(ac.sweep_LE) + xcp_f*c_ym; % ft
-sweep_TE = atan(tan(ac.sweep_LE) - 2*(ac.cr - ac.ct)/ac.b);
-CLdf = CLa_w*tau_f*S_fl/ac.S*cos(sweep_TE);
-
-%% longitudinal
-kh = ac.eta_h*ac.Sh/ac.S*CLa_h; % stabilator lift per rad of tail AoA, on S
-kv = ac.eta_v*ac.Sv/ac.S*CLa_v*cos(ac.Gam_v)^2; % canted-fin share of lift [C: NACA TR-823]
-arm_h = (ac.x_ac_h - x_cg)/ac.cbar;
-arm_v = (ac.x_ac_v - x_cg)/ac.cbar;
-eps0 = ac.i_w - ac.alpha0L_w + CLdf*df/CLa_w;
-
-d.CLa = CLa_w + (kh + kv)*(1 - deda);
-d.CLds = kh;
-d.CL0 = CLa_w*(ac.i_w - ac.alpha0L_w) + CLdf*df - (kh + kv)*deda*eps0;
-Cma_fus = ac.K_fus*ac.W_fus^2*ac.L_fus/(ac.cbar*ac.S)*180/pi; % [C: Raymer fuselage Cm_alpha]
-d.Cma = CLa_w*(x_cg - ac.x_ac_w)/ac.cbar + Cma_fus - (kh*arm_h + kv*arm_v)*(1 - deda);
-d.Cmds = -kh*arm_h;
-d.Cm0 = ac.Cm_ac_w + CLa_w*(ac.i_w - ac.alpha0L_w)*(x_cg - ac.x_ac_w)/ac.cbar + CLdf*df*(x_cg - x_cp_flap)/ac.cbar + (kh*arm_h + kv*arm_v)*deda*eps0;
-d.x_np = x_cg - d.Cma*ac.cbar/d.CLa; % ft, stick-fixed neutral point
-
-%% lateral-directional
-CD0 = ac.CD0_clean;
-if df > 0
-    CD0 = ac.CD0_clean + ac.dCD0_gear + ac.dCD0_flap;
-end
-l_v = ac.x_ac_v - x_cg; % ft, fin arm
-h_v = ac.z_ac_v - ac.z_cg; % ft, fin a.c. above CG
-r_v = h_v + ac.y_ac_v/tan(ac.Gam_v); % ft, rolling-moment arm of the canted-fin side force
-sf = 0.724 + 3.06*(ac.Sv/ac.S)/(1 + cos(ac.sweep_c4)) + 0.4*(-ac.z_w)/ac.D_fus + 0.009*ac.AR; % [C: Nelson/DATCOM sidewash]
-CYb_v = -sf*ac.Sv/ac.S*CLa_v*sin(ac.Gam_v)^2;
-S0 = pi/4*ac.W_fus*ac.D_fus; % ft^2, max body cross-section
-
-d.CYb = CYb_v - 2*S0/ac.S; % fin + body [C: DATCOM]
-d.Cnb = -CYb_v*l_v/ac.b - 1.3*ac.vol_fus/(ac.S*ac.b)*(ac.D_fus/ac.W_fus); % fin + body [C: Raymer]
-Clb_dih = -CLa_w*ac.dihedral/6*(1 + 2*ac.lam)/(1 + ac.lam); % [C: strip theory]
-Clb_sweep = -CL*tan(ac.sweep_c4)*(1 + 2*ac.lam)/(3*(1 + ac.lam)); % [C: strip theory]
-d.Clb = Clb_dih + Clb_sweep + CYb_v*r_v/ac.b;
-
-Clp_w = -CLa_w/12*(1 + 3*ac.lam)/(1 + ac.lam); % [C: Nelson]
-Clp_h = -CLa_h/12*(1 + 3*ac.lam_h)/(1 + ac.lam_h)*ac.eta_h*ac.Sh/ac.S*(ac.bh/ac.b)^2;
-d.CYp = 2*CYb_v*r_v/ac.b;
-d.Clp = Clp_w + Clp_h + 2*CYb_v*r_v^2/ac.b^2;
-d.Cnp = -CL/8 - 2*CYb_v*r_v*l_v/ac.b^2; % [C: Nelson]
-
-d.CYr = -2*CYb_v*l_v/ac.b;
-d.Clr = CL/4 - 2*CYb_v*l_v*r_v/ac.b^2; % [C: Nelson]
-d.Cnr = -CD0/4 + 2*CYb_v*l_v^2/ac.b^2;
+%% lateral-directional, body to stability axes at alpha_run
+ca = cos(ac.alpha_run);
+sa = sin(ac.alpha_run);
+R = [ca sa; -sa ca];
+lb = R*[ac.Clb_body; ac.Cnb_body];
+rate = R*[ac.Clp_body ac.Clr_body; ac.Cnp_body ac.Cnr_body]*R';
+d.CYb = ac.CYb;
+d.Clb = lb(1);
+d.Cnb = lb(2) + ac.dCnb_fus - ac.CYb*D/ac.b; % side force at x_ref, aft of the CG, yaws into the wind
+d.CYp = ac.CYp;
+d.Clp = rate(1,1);
+d.Cnp = rate(2,1);
+d.CYr = ac.CYr;
+d.Clr = rate(1,2);
+d.Cnr = rate(2,2);
 end

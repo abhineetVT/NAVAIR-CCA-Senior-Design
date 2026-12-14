@@ -1,10 +1,10 @@
-%% X2 stability for the CoDR: CG shift over the strike mission and Dutch roll at approach
+%% X2 stability for the final report: CG shift, static margin and lateral modes at landing
 % Lukas Sonnleitner, Avionics & Controls Lead, Team 11
-% 1. CG shift: weight and CG at each mission point (x2_mass_table.csv), static
-%    margin against the neutral point at approach (M 0.15, landing flaps) and
-%    at the sea-level dash (M 0.8, clean). CoDR slide 30.
-% 2. Dutch roll: bare-airframe lateral A matrix at the landing weight and CG,
-%    on the approach glideslope; eigenvalues give the Dutch roll zeta and wn.
+% Derivatives from VSPAERO (cca_sc_inputs.m), weights and CGs from the
+% internal-component mass table (x2_mass_table.csv, via cca_mass_points.m).
+% 1. Static margin at each mission point against the VSPAERO neutral point.
+% 2. Bare-airframe lateral A matrix at landing; eigenvalues and mode shapes.
+% Control surfaces are not sized yet, so no trim or control derivatives are used.
 % Requirements: SYS-060 (stability in all loading conditions), SYS-061 (CG travel).
 % No toolboxes needed.
 clear; close all;
@@ -13,47 +13,49 @@ ac = cca_sc_inputs();
 P = cca_mass_points(ac);
 rho = ac.rho_sl; % approach at sea level, standard day
 
-%% 1. CG shift
-d_app = cca_aero_derivs(ac, P(1).x_cg, 0.15, 0.9, ac.df_land); % approach, landing flaps
-d_dash = cca_aero_derivs(ac, P(1).x_cg, 0.8, 0.1, 0); % sea-level dash, clean
-np_app = (d_app.x_np - ac.x_mac_LE)/ac.cbar; % fraction of MAC
-np_dash = (d_dash.x_np - ac.x_mac_LE)/ac.cbar;
-
-fprintf('Neutral point: approach %.1f%% MAC, dash %.1f%% MAC\n', 100*np_app, 100*np_dash);
+%% 1. Neutral point and static margin
+d0 = cca_aero_derivs(ac, P(1).x_cg, 0.15, 0, 0);
+np = (d0.x_np - ac.x_mac_LE)/ac.cbar; % fraction of MAC
+fprintf('Neutral point %.2f ft, %.1f%% MAC\n', d0.x_np, 100*np);
 for k = 1:length(P)
-    SM = np_app - P(k).cg_mac; % static margin against the approach neutral point
-    fprintf('%-15s %6.0f lb  CG %5.1f%% MAC  SM %+5.1f%%\n', P(k).name, P(k).W, 100*P(k).cg_mac, 100*SM);
+    SM = np - P(k).cg_mac;
+    fprintf('%-15s %6.0f lb  CG %5.1f%% MAC  SM %+5.1f%% MAC\n', P(k).name, P(k).W, 100*P(k).cg_mac, 100*SM);
 end
 
-%% 2. Dutch roll at the landing point (P(4))
+%% 2. Lateral-directional modes at the landing point (P(4)), approach speed from CoDR slide 28
 W = P(4).W;
 x_cg = P(4).x_cg;
-V = cca_approach_speed(ac, W, rho, x_cg);
-CL = W*cos(ac.gamma_gs)/(0.5*rho*V^2*ac.S); % lift coefficient on the glideslope
-d = cca_aero_derivs(ac, x_cg, V/ac.a_sl, CL, ac.df_land);
+V = ac.V_app;
+d = cca_aero_derivs(ac, x_cg, V/ac.a_sl, 0, 0); % clean: control surfaces not modeled at CoDR
 A = cca_lat_ss(ac, d, W, V, rho);
-lam = eig(A);
-dr = lam(imag(lam) > 0); % the one oscillatory pair is the Dutch roll
-wn = abs(dr);
-zeta = -real(dr)/wn;
-
-fprintf('Approach %.1f kt, CL %.2f, Cn_beta %.4f /rad\n', V/ac.kt, CL, d.Cnb);
 disp(A);
-fprintf('Dutch roll: zeta %.3f, wn %.2f rad/s (MIL-F-8785C Table VI, Cat C: zeta >= 0.08, wn >= 1.0)\n', zeta, wn);
-
-%% CG shift plot (CoDR slide 30)
-figure;
-hold on; grid on; box on;
-plot(100*[P(1:4).cg_mac], [P(1:4).W], 'r-o', 'LineWidth', 1.5);
-plot(100*[P(2).cg_mac P(5).cg_mac], [P(2).W P(5).W], 'k--o');
-for k = 1:length(P)
-    text(100*P(k).cg_mac + 0.2, P(k).W, P(k).name, 'FontSize', 8);
+[vec, lam] = eig(A);
+lam = diag(lam);
+for k = 1:length(lam)
+    v = abs(vec(:,k))/max(abs(vec(:,k))); % mode shape, |beta| |p| |r| |phi|
+    if imag(lam(k)) > 0
+        wn = abs(lam(k));
+        zeta = -real(lam(k))/wn;
+        fprintf('Dutch roll: zeta %.3f, wn %.2f rad/s, shape [%.2f %.2f %.2f %.2f]\n', zeta, wn, v);
+    elseif imag(lam(k)) == 0
+        fprintf('Real root %.4f 1/s, shape [%.2f %.2f %.2f %.2f]\n', real(lam(k)), v);
+    end
 end
-yl = ylim;
-plot(100*np_app*[1 1], yl, 'b-');
-plot(100*np_dash*[1 1], yl, 'b:');
+
+%% CG shift plot
+figure;
+hold on; box off;
+plot(100*[P(1:4).cg_mac], [P(1:4).W], '-o', 'Color', [0.55 0.11 0.25], 'LineWidth', 2);
+plot(100*[P(2).cg_mac P(5).cg_mac], [P(2).W P(5).W], '--o', 'Color', [0.42 0.42 0.42], 'LineWidth', 1.5);
+xline(100*np, 'k-', 'LineWidth', 1.2);
+text(100*np - 0.25, 17300, sprintf('Neutral point\n%.1f%% MAC', 100*np), 'HorizontalAlignment', 'right', 'VerticalAlignment', 'top');
+for k = 1:length(P)
+    text(100*P(k).cg_mac + 0.35, P(k).W, sprintf('%s\n%.1f%% MAC', P(k).name, 100*P(k).cg_mac), 'FontSize', 8);
+end
+xlim([6 21]);
+ylim([11800 17700]);
 xlabel('CG position (% MAC)');
 ylabel('Aircraft weight (lb)');
-legend('Strike mission', 'Weapons kept (bring-back)', 'NP approach (M 0.15)', 'NP dash (M 0.8)', 'Location', 'southwest');
-title('X2 CG shift over the strike mission');
-print('-dpng', '-r150', proj_path('studies', 'results', 'fig_cg_shift_x2.png'));
+legend('Strike mission', 'Weapons kept (bring-back)', 'Location', 'southwest');
+title('CG stays ahead of the neutral point for the whole strike mission');
+print('-dpng', '-r300', proj_path('studies', 'results', 'fig_cg_shift_x2.png'));
