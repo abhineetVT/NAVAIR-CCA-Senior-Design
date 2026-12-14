@@ -2,12 +2,15 @@ function A = cca_lat_ss(ac, d, W, V, rho)
 %CCA_LAT_SS  Bare-airframe lateral-directional A matrix at weight W (lb),
 %   airspeed V (ft/s) and density rho, on the approach glideslope.
 %   x = [beta (rad); p (rad/s); r (rad/s); phi (rad)], stability axes.
-%   [C: Etkin & Reid Ch. 4; Nelson Ch. 5. Primed L', N' include Ixz.]
+%   The inertias are for the landing point only.
+%   [Etkin & Reid Ch. 4; Nelson Ch. 5. Primed L', N' include Ixz.]
 
 m = W/ac.g;
-Ixx = ac.b^2*W*ac.Rx^2/(4*ac.g); % slug ft^2 [C: Roskam]
-Izz = ((ac.b + ac.L_total)/2)^2*W*ac.Rz^2/(4*ac.g); % slug ft^2 [C: Roskam]
-Ixz = ac.Ixz;
+% landing-point inertias from the mass model (cca_sc_inputs.m), body to stability axes at alpha_run
+a = ac.alpha_run;
+Ixx = ac.Ixx_b*cos(a)^2 + ac.Izz_b*sin(a)^2 - ac.Ixz_b*sin(2*a); % slug ft^2
+Izz = ac.Ixx_b*sin(a)^2 + ac.Izz_b*cos(a)^2 + ac.Ixz_b*sin(2*a); % slug ft^2
+Ixz = 0.5*(ac.Ixx_b - ac.Izz_b)*sin(2*a) + ac.Ixz_b*cos(2*a); % slug ft^2, Ixz = integral of x*z dm
 qS = 0.5*rho*V^2*ac.S;
 b = ac.b;
 th0 = ac.gamma_gs;
