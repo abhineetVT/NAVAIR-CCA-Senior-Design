@@ -1,0 +1,32 @@
+item,group,copies,weight_lb,x_cg_ft,y_cg_ft,z_cg_ft,volume_ft3,source
+Wing,Wing,2,822.0,22.388,6.5,-0.037,0,822 lb (CoDR slide 50 B5); CG at 40% MAC (Raymer 6th ed. Table 15.2)
+Stabilator,Tail,2,147.53,32.444,5.009,0.374,0,147.5 of 279 lb tail (slide 50 B5) split by area [A]; CG at 40% MAC (Raymer Table 15.2)
+Fin,Tail,2,131.47,27.898,3.817,3.142,0,131.5 of 279 lb tail (slide 50 B5) split by area [A]; CG at 40% MAC (Raymer Table 15.2)
+Fuselage,Fuselage,1,2253.0,14.76,0.0,-0.026,0,"2,253 lb (slide 50 B5); CG at 45% of 32.8 ft body length (Raymer Table 15.2: 40-50%)"
+Engine_F414,Propulsion,1,2453.0,26.949,0.0,0.0,0,"13,000 lbf / T/W 5.3 (slide 49 B4); CG at 45% of engine length (Raymer Table 15.2)"
+Store_SDBII_Fwd,Stores,2,408.0,12.076,0.6,-0.72,1.63,2 x 204 lb GBU-53/B (slide 50 B5)
+Store_SDBII_Aft,Stores,2,408.0,17.905,0.6,-0.721,1.63,2 x 204 lb GBU-53/B (slide 50 B5)
+AV_EW_Nose,Avionics,1,50.0,1.11,0.0,-0.259,0.19,"1,000 lb avionics allowance (slide 50 B5); forward EW/datalink aperture [A]"
+AV_Radar,Avionics,1,350.0,2.523,0.0,-0.2,1.27,"1,000 lb allowance (slide 50 B5); radar antenna + electronics, 35% [A] (slide 35 item 7)"
+LG_NoseGear,Gear_Hook,1,246.6,6.26,0.0,-0.945,1.81,"gear + hook 1,583 lb (slide 50 B5); nose gear + launch bar, 20% of 1,233 lb gear [A]; retracted"
+AV_NoseBay,Avionics,1,250.0,3.96,0.0,0.173,0.92,"1,000 lb allowance (slide 50 B5); nose avionics bay, 25% [A] (slide 35 item 8)"
+SY_VMS_Autonomy,Systems,1,179.04,8.252,0.001,-1.056,1.91,"other systems 2,238 lb (slide 50 B5); vehicle management / autonomy computers, 8% [A]"
+AV_FwdBay,Avionics,1,250.0,5.883,-0.003,0.049,5.97,"1,000 lb allowance (slide 50 B5); forward avionics bay, 25% [A] (slide 35 item 9)"
+SY_ECS_Pack,Systems,1,335.7,9.933,0.0,0.647,6.77,"other systems 2,238 lb (slide 50 B5); ECS / avionics cooling pack, 15% [A] (slide 35 item 20)"
+PR_FuelSystem,Propulsion,1,258.0,20.324,-0.001,0.45,2.81,fuel system 1.5% TOGW (slide 50 B5)
+SY_ThermalHX,Systems,1,111.9,20.323,-0.001,1.538,3.81,"other systems 2,238 lb (slide 50 B5); fuel/air heat exchanger, 5% [A] (slide 35 item 21)"
+SY_AMAD_Generator,Systems,1,279.75,22.749,2.199,0.35,1.33,"other systems 2,238 lb (slide 50 B5); AMAD gearbox + generator, 12.5% [A] (slide 35 item 15)"
+SY_PowerPack,Systems,1,279.75,22.751,-2.2,0.35,1.33,"other systems 2,238 lb (slide 50 B5); integrated power pack (APU/starter), 12.5% [A] (slide 35 item 17)"
+LG_MainGear,Gear_Hook,2,986.4,23.18,1.943,-0.75,2.56,"gear + hook 1,583 lb (slide 50 B5); main gear, 2 x 40% of 1,233 lb gear [A]; retracted"
+SY_Batteries,Systems,2,223.8,24.325,2.15,0.351,0.82,"other systems 2,238 lb (slide 50 B5); batteries + power distribution, 10% [A] (slide 35 item 16)"
+SY_Hydraulics,Systems,2,268.56,25.895,2.145,-0.45,0.24,"other systems 2,238 lb (slide 50 B5); hydraulic pumps + reservoirs, 12% [A] (slide 35 item 18)"
+SY_TailActuators,Systems,2,335.7,29.816,1.918,0.3,1.09,"other systems 2,238 lb (slide 50 B5); stabilator + rudder actuators, 15% [A] (slide 35 item 19)"
+LG_ArrestingHook,Gear_Hook,1,350.0,27.383,0.0,-1.68,0.66,350 lb hook (slide 50 B5)
+Fuel_Forward,Fuel,1,522.55,7.983,0.001,0.36,10.78,"fuel 5,516 lb (slide 50 B5) split by tank volume"
+Fuel_SideFwd,Fuel,2,259.35,11.712,1.677,-0.721,2.67,"fuel 5,516 lb (slide 50 B5) split by tank volume"
+Fuel_SideAft,Fuel,2,585.5,16.302,1.789,-0.721,6.04,"fuel 5,516 lb (slide 50 B5) split by tank volume"
+Fuel_Dorsal,Fuel,1,2362.79,15.043,0.001,0.949,48.73,"fuel 5,516 lb (slide 50 B5) split by tank volume"
+Fuel_Saddle,Fuel,1,333.37,24.049,0.001,1.773,6.87,"fuel 5,516 lb (slide 50 B5) split by tank volume"
+Fuel_Wing,Fuel,2,1452.44,22.971,8.009,-0.001,14.98,"fuel 5,516 lb (slide 50 B5) split by tank volume"
+SY_WingActuators,Systems,2,223.8,26.402,8.6,-0.112,0.14,"other systems 2,238 lb (slide 50 B5); flaperon actuators, 10% [A]"
+AV_EW_Wing,Avionics,2,100.0,26.784,14.4,-0.338,0.07,"1,000 lb allowance (slide 50 B5); conformal EW/datalink antennas, outboard wing [A] (slide 35 item 10)"
