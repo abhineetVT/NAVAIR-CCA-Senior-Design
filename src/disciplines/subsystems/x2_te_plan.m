@@ -14,6 +14,16 @@ function P = x2_te_plan()
 
 P = struct();
 
+%% Entry-into-service timeline (CoDR slide 41, Flight Test (A. Osterhout))
+% Decided at CoDR. end_year is the last year of the milestone.
+P.eis = struct( ...
+    'milestone', {'ATP and detailed design', 'prototype delivered', 'ground test', 'flight test', 'LRIP start', ...
+                  'certification and first delivery (EIS)', 'IOC'}, ...
+    'end_year',  {2026, 2028, 2029, 2032, 2033, 2034, 2035});
+P.eis_program = struct('test_aircraft', 6, 'flight_hours', 4000, 'basis', 'F/A-18E/F test program');   % slide 41
+% Not on the CoDR timeline yet (SYS-039 test reports Incomplete):
+% P.eis_training = struct('deck_crew_year', ..., 'maintenance_crew_year', ...);   % crews trained before IOC
+
 %% FT-001: Ground-test prerequisites to first flight (Flight Test (A. Osterhout))
 % P.ft001.entry = 'Test article conforms to drawings; loads, sink speed and EMI procedures approved';
 % P.ft001.exit  = 'All ground tests passed with no open safety-critical deficiency; reports signed';

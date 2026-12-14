@@ -8,7 +8,8 @@ function G = x2_vsp()
 %   wheels, gear extended).
 %   Used by the propulsion and carrier-suitability tests in test/.
 txt = fileread(proj_path('src', 'disciplines', 'geometry', 'openvsp_X2', 'X2_V3.vsp3'));
-blocks = regexp(txt, '<Geom>.*?</Geom>', 'match');
+% top-level <Geom> blocks only (each one holds a nested <Geom> sub-element, so match on the indent)
+blocks = regexp(txt, '\n    <Geom>.*?\n    </Geom>', 'match');
 G = struct();
 for k = 1:numel(blocks)
     b = blocks{k};
