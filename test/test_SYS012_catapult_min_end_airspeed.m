@@ -17,7 +17,8 @@ verifyEqual(testCase, Vend/Vs, 1/sqrt(0.9), 'RelTol', 1e-9);
 end
 
 function testCondition3_SingleEngineNotApplicable(testCase)
-verifyEqual(testCase, x2_sized_design().disc.prop.n_engines, 1, 'Condition (3) applies only if multi-engine; the X-2 has one engine');
+D_ = x2_sized_design();
+verifyEqual(testCase, D_.disc.prop.n_engines, 1, 'Condition (3) applies only if multi-engine; the X-2 has one engine');
 end
 
 function testCondition1_SinkAndDeckRun(testCase)

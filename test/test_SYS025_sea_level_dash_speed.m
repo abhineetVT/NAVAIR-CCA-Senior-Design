@@ -17,7 +17,8 @@ verifyGreaterThanOrEqual(testCase, T, D);
 end
 
 function testMissionDashSegmentsAtLeastMach08(testCase)
-ms = x2_sized_design().disc.missions;
+D_ = x2_sized_design();
+ms = D_.disc.missions;
 isDash = arrayfun(@(s) strcmpi(string(s.type), "dash"), ms);
 verifyTrue(testCase, any(isDash), 'No dash segment in the mission');
 verifyGreaterThanOrEqual(testCase, min(arrayfun(@(s) s.mach, ms(isDash))), 0.8 - 1e-9, 'A mission dash segment is below Mach 0.8');

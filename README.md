@@ -19,7 +19,7 @@ Opening the project sets the MATLAB path, creates the output folders, loads the 
 |---|---|
 | `requirements/` | `requirements.slreqx`: RFP, system (SYS), subsystem (SUB) and flight-test (FT) requirements, each with source, owner, verification method and rationale |
 | `platform/` | `top_level_arch.slx`: System Composer physical decomposition of X2, with variant components for every option we considered |
-| `test/` | `test_<reqID>_<description>.m`: MATLAB unit tests, each linked to its requirement as *Verified By*. Run all with `runtests("test")` |
+| `test/` | `test_<reqID>_<description>.m`: MATLAB unit tests, each linked to its requirement as *Verified By*. Run all with `runtests(proj_path("test"))` (with the project open; a bare `"test"` can resolve to another `test` on the MATLAB path) |
 | `src/sizing/` | Constraint analysis (`constraints/`), mission analysis (`mission/`), sizing loop (`sizing_mainloop`, `sizing_pass`), spot factor. Entry point: `run_demo` (runs X2) |
 | `src/disciplines/` | `aerodynamics/` (incl. airfoil tools), `geometry/` (incl. OpenVSP X2 models), `propulsion/`, `weights/`, `stability_control/`, `subsystems/` (avionics design baseline), `cost/`, `survivability/` (RCS), `structures/`, `performance/` |
 | `src/core/` | Shared base classes and readers used by the sizing framework |

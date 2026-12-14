@@ -6,7 +6,8 @@ tests = functiontests(localfunctions);
 end
 
 function testBuildUpHasEveryComponent(testCase)
-g = x2_sized_design().disc.geom;
+D_ = x2_sized_design();
+g = D_.disc.geom;
 for a = [g.S_wet_wing, g.S_wet_fuselage, g.S_wet_nacelle, g.S_wet_ht, g.S_wet_vt]
     verifyGreaterThan(testCase, a, 0, 'A component has no wetted area in the build-up');
 end
@@ -15,7 +16,8 @@ verifyEqual(testCase, g.S_wet_wing + g.S_wet_fuselage + g.S_wet_nacelle + g.S_we
 end
 
 function testMissionPolarUsesBuildUp(testCase)
-aero = x2_sized_design().disc.aero;
+D_ = x2_sized_design();
+aero = D_.disc.aero;
 st = get_state(30000, 0.7);
 verifyGreaterThanOrEqual(testCase, aero.drag_polar(st).CD0 + 1e-9, aero.cd0_buildup(st), 'Mission polar CD0 is below the component build-up');
 end
@@ -27,5 +29,6 @@ if ~isfile(f)
         'formulas (Raymer Eq. 7.13 and exposed-area relations), not from CompGeom. Export CompGeom from X2_V3.vsp3, then compare the totals here.']);
 end
 T = readtable(f);
-verifyEqual(testCase, x2_sized_design().disc.geom.S_wet, sum(T.Wet_Area), 'RelTol', 0.05, 'Wetted area differs from OpenVSP CompGeom by more than 5%');
+D_ = x2_sized_design();
+verifyEqual(testCase, D_.disc.geom.S_wet, sum(T.Wet_Area), 'RelTol', 0.05, 'Wetted area differs from OpenVSP CompGeom by more than 5%');
 end

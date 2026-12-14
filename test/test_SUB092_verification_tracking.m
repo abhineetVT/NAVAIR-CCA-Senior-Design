@@ -18,21 +18,21 @@ end
 function testUnitTestExistsWhereCriteriaSaySo(testCase)
 R = readRequirements(testCase);
 need = R.ID(contains(R.VerificationCriteria, 'unit test'));
-have = testIds();
+have = listTestIds();
 missing = setdiff(need, have);
 verifyEmpty(testCase, missing, ['Criteria point to a unit test that does not exist: ' strjoin(missing, ', ')]);
 end
 
 function testEveryTestPointsAtALiveRequirement(testCase)
 R = readRequirements(testCase);
-have = testIds();
+have = listTestIds();
 unknown = setdiff(have, R.ID);
 verifyEmpty(testCase, unknown, ['Test files for IDs not in requirements.slreqx: ' strjoin(unknown, ', ')]);
 dead = intersect(have, R.ID(ismember(R.Status, ["Not applicable", "Superseded"])));
 verifyEmpty(testCase, dead, ['Tests for Not applicable or Superseded requirements: ' strjoin(dead, ', ')]);
 end
 
-function ids = testIds()
+function ids = listTestIds()
 % test_SYS045_cyber_survivability.m -> "SYS-045"
 f = dir(proj_path('test', 'test_*.m'));
 tok = regexp({f.name}, '^test_(SYS|SUB|FT|RFP)(\d+)_', 'tokens', 'once');

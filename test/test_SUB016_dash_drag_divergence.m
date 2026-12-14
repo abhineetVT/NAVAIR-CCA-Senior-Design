@@ -16,7 +16,8 @@ verifyGreaterThanOrEqual(testCase, Mdd, 0.85, sprintf('Mdd %.3f at CL %.2f is be
 end
 
 function testGeometryDashMarginFlag(testCase)
-g = x2_sized_design().disc.geom;
+D_ = x2_sized_design();
+g = D_.disc.geom;
 verifyTrue(testCase, g.dash_feasible, sprintf('Mdd %.3f does not clear dash Mach %.2f by %.3f', g.Mdd, g.dash_mach, g.dash_margin_required));
 end
 
