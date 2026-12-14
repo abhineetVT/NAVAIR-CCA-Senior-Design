@@ -1,46 +1,46 @@
 <!DOCTYPE html><html><head><meta charset="utf-8"><title>X2 requirements traceability</title><style>body{font-family:Arial,sans-serif;margin:24px;max-width:1200px}table{border-collapse:collapse;width:100%;font-size:13px}td,th{border:1px solid #bbb;padding:4px 6px;vertical-align:top}th{background:#e8eef7;text-align:left}tr.na td{color:#999}ul{line-height:1.5}.sel{font-weight:bold}.opt{color:#666}.req{border-top:1px solid #ddd;margin:10px 0}.attr{width:auto}.attr th{width:170px;background:#f4f6fa}</style></head><body>
 <h1>Requirements traceability</h1>
-<p>Generated from <code>requirements.slreqx</code>, the architecture models and the test links. Active SYS/SUB/FT requirements: 159. Implemented by a function or component: 149. Verified by a unit test: 95.</p>
-<p>Active requirements without a test yet: SYS-002, SYS-003, SYS-053, SYS-007, SYS-011, SYS-028, SYS-029, SYS-036, SYS-055, SYS-056, SYS-057, SYS-059, SYS-027, SYS-062, SYS-026, SYS-035, SYS-061, SYS-043, SYS-047, SYS-049, SYS-050, SYS-039, SYS-065, SYS-066, SUB-015, SUB-021, SUB-022, SUB-023, SUB-024, SUB-025, SUB-026, SUB-027, SUB-028, SUB-030, SUB-031, SUB-032, SUB-002, SUB-017, SUB-034, SUB-035, SUB-036, SUB-038, SUB-011, SUB-041, SUB-042, SUB-043, SUB-044, SUB-045, SUB-046, SUB-005, SUB-069, SUB-070, SUB-094, SUB-075, SUB-077, SUB-079, SUB-080, SUB-082, SUB-083, SUB-084, SUB-085, SUB-086, SUB-088, SUB-089</p>
+<p>Generated from <code>requirements.slreqx</code>, the architecture models and the test links. Active SYS/SUB/FT requirements: 159. Implemented by a function or component: 149. Verified by a unit test: 159.</p>
+<p>Active requirements without a test yet: </p>
 <table><tr><th>ID</th><th>Requirement</th><th>Status</th><th>Implemented by</th><th>Verified by</th></tr>
 <tr><td>SYS-001</td><td>Engine production/qualification status</td><td>Baseline</td><td>functional_arch: FlyTheMission</td><td>test_SYS001_production_engine</td></tr>
-<tr><td>SYS-002</td><td>Structural material qualified service life in a maritime environment</td><td>Baseline</td><td>top_level_arch: AirVehicle/X2_Fulmar</td><td></td></tr>
-<tr><td>SYS-003</td><td>Material production availability</td><td>Baseline</td><td>top_level_arch: AirVehicle/X2_Fulmar</td><td></td></tr>
+<tr><td>SYS-002</td><td>Structural material qualified service life in a maritime environment</td><td>Baseline</td><td>top_level_arch: AirVehicle/X2_Fulmar</td><td>test_SYS002_maritime_material_life</td></tr>
+<tr><td>SYS-003</td><td>Material production availability</td><td>Baseline</td><td>top_level_arch: AirVehicle/X2_Fulmar</td><td>test_SYS003_material_availability</td></tr>
 <tr><td>SYS-004</td><td>Subsystem technology readiness level (TRL)</td><td>Baseline</td><td>top_level_arch: AirVehicle/X2_Fulmar</td><td>test_SYS004_subsystem_TRL</td></tr>
 <tr><td>SYS-005</td><td>Residual risk to the host carrier</td><td>Baseline</td><td>top_level_arch: AirVehicle/X2_Fulmar</td><td>test_SYS005_ship_residual_risk</td></tr>
 <tr><td>SYS-006</td><td>No single-point failure near the ship</td><td>Baseline</td><td>top_level_arch: AirVehicle/X2_Fulmar</td><td>test_SYS006_no_single_point_failure</td></tr>
 <tr><td>SYS-038</td><td>Airworthiness certification compliance</td><td>Baseline</td><td>top_level_arch: AirVehicle/X2_Fulmar</td><td>test_SYS038_airworthiness</td></tr>
 <tr><td>SYS-051</td><td>Mission Essential Subsystem Matrix</td><td>Baseline</td><td>top_level_arch: AirVehicle/X2_Fulmar</td><td>test_SYS051_MESM</td></tr>
 <tr><td>SYS-052</td><td>Electromagnetic environmental effects</td><td>Baseline</td><td>top_level_arch: AirVehicle/X2_Fulmar</td><td>test_SYS052_E3_HERO</td></tr>
-<tr><td>SYS-053</td><td>Natural and shipboard environment</td><td>Baseline</td><td>top_level_arch: AirVehicle/X2_Fulmar</td><td></td></tr>
+<tr><td>SYS-053</td><td>Natural and shipboard environment</td><td>Baseline</td><td>top_level_arch: AirVehicle/X2_Fulmar</td><td>test_SYS053_shipboard_environment</td></tr>
 <tr><td>SYS-054</td><td>System safety program</td><td>Baseline</td><td>top_level_arch: AirVehicle/X2_Fulmar</td><td>test_SYS054_system_safety_program</td></tr>
-<tr><td>SYS-007</td><td>Carrier class compatibility</td><td>Baseline</td><td>functional_arch: LaunchFromCarrier</td><td></td></tr>
+<tr><td>SYS-007</td><td>Carrier class compatibility</td><td>Baseline</td><td>functional_arch: LaunchFromCarrier</td><td>test_SYS007_carrier_classes</td></tr>
 <tr><td>SYS-008</td><td>Stowed (wings-folded) planform spot factor</td><td>Baseline</td><td>functional_arch: StowOnDeck</td><td>test_SYS008_spot_factor</td></tr>
 <tr><td>SYS-009</td><td>Reserved SWAP-C for MD-5 GCS / deck-handling comms</td><td>TBD</td><td>top_level_arch: AirVehicle/X2_Fulmar</td><td>test_SYS009_reserved_SWAPC_MD5</td></tr>
 <tr><td>SYS-010</td><td>Automatic landing guidance capability</td><td>Baseline</td><td>functional_arch: RecoverAboardShip</td><td>test_SYS010_JPALS_auto_landing</td></tr>
-<tr><td>SYS-011</td><td>Launch capability at max ambient temperature / zero WOD</td><td>Baseline</td><td>functional_arch: LaunchFromCarrier</td><td></td></tr>
+<tr><td>SYS-011</td><td>Launch capability at max ambient temperature / zero WOD</td><td>Baseline</td><td>functional_arch: LaunchFromCarrier</td><td>test_SYS011_tropical_day_launch</td></tr>
 <tr><td>SYS-012</td><td>Catapult minimum end airspeed</td><td>Baseline</td><td>functional_arch: LaunchFromCarrier</td><td>test_SYS012_catapult_min_end_airspeed</td></tr>
 <tr><td>SYS-013</td><td>Arrestment engaging speed (relative to approach speed)</td><td>Baseline</td><td>functional_arch: RecoverAboardShip</td><td>test_SYS013_arrestment_engaging_speed</td></tr>
 <tr><td>SYS-014</td><td>Approach airspeed</td><td>Baseline</td><td>functional_arch: RecoverAboardShip</td><td>test_SYS014_approach_airspeed, test_SYS014_approach_speed</td></tr>
 <tr><td>SYS-015</td><td>Arrestment design landing weight</td><td>Baseline</td><td>functional_arch: RecoverAboardShip</td><td>test_SYS015_landing_weight</td></tr>
-<tr><td>SYS-028</td><td>Launch performance vs. WOD, using C-13-2 catapult</td><td>Baseline</td><td>functional_arch: LaunchFromCarrier</td><td></td></tr>
-<tr><td>SYS-029</td><td>Recovery performance vs. WOD, using Mark 7 Mod 3 gear</td><td>Baseline</td><td>functional_arch: RecoverAboardShip</td><td></td></tr>
+<tr><td>SYS-028</td><td>Launch performance vs. WOD, using C-13-2 catapult</td><td>Baseline</td><td>functional_arch: LaunchFromCarrier</td><td>test_SYS028_zero_wod_launch</td></tr>
+<tr><td>SYS-029</td><td>Recovery performance vs. WOD, using Mark 7 Mod 3 gear</td><td>Baseline</td><td>functional_arch: RecoverAboardShip</td><td>test_SYS029_recovery_15kt_wod</td></tr>
 <tr class="na"><td>SYS-030</td><td>Single-engine rate of climb (SEROC) at launch</td><td>Not applicable</td><td></td><td></td></tr>
 <tr class="na"><td>SYS-031</td><td>Single-engine rate of climb (SEROC) on approach</td><td>Not applicable</td><td></td><td></td></tr>
-<tr><td>SYS-036</td><td>Arresting hook design strength</td><td>Baseline</td><td>functional_arch: RecoverAboardShip</td><td></td></tr>
-<tr><td>SYS-055</td><td>CVN-78 launch and recovery equipment</td><td>Baseline</td><td>functional_arch: LaunchFromCarrier</td><td></td></tr>
-<tr><td>SYS-056</td><td>Deck and hangar handling</td><td>Baseline</td><td>functional_arch: StowOnDeck</td><td></td></tr>
-<tr><td>SYS-057</td><td>Air wing recovery procedures</td><td>Baseline</td><td>functional_arch: RecoverAboardShip</td><td></td></tr>
+<tr><td>SYS-036</td><td>Arresting hook design strength</td><td>Baseline</td><td>functional_arch: RecoverAboardShip</td><td>test_SYS036_hook_strength</td></tr>
+<tr><td>SYS-055</td><td>CVN-78 launch and recovery equipment</td><td>Baseline</td><td>functional_arch: LaunchFromCarrier</td><td>test_SYS055_emals_aag</td></tr>
+<tr><td>SYS-056</td><td>Deck and hangar handling</td><td>Baseline</td><td>functional_arch: StowOnDeck</td><td>test_SYS056_deck_handling</td></tr>
+<tr><td>SYS-057</td><td>Air wing recovery procedures</td><td>Baseline</td><td>functional_arch: RecoverAboardShip</td><td>test_SYS057_air_wing_recovery</td></tr>
 <tr><td>SYS-058</td><td>Recovery in crosswind and ship airwake</td><td>Baseline</td><td>functional_arch: RecoverAboardShip</td><td>test_SYS058_crosswind_airwake_recovery</td></tr>
-<tr><td>SYS-059</td><td>Unmanned catapult-sink trade</td><td>Baseline</td><td>functional_arch: LaunchFromCarrier</td><td></td></tr>
+<tr><td>SYS-059</td><td>Unmanned catapult-sink trade</td><td>Baseline</td><td>functional_arch: LaunchFromCarrier</td><td>test_SYS059_catapult_sink_trade</td></tr>
 <tr><td>SYS-016</td><td>Internal mission avionics/sensor weight (A2A)</td><td>Baseline</td><td>functional_arch: CarryAndReleaseWeapons</td><td>test_SYS016_avionics_weight_A2A</td></tr>
 <tr><td>SYS-017</td><td>Air-to-air ordnance load</td><td>Baseline</td><td>functional_arch: CarryAndReleaseWeapons</td><td>test_SYS017_A2A_ordnance</td></tr>
 <tr><td>SYS-018</td><td>Internal mission avionics/sensor weight (strike)</td><td>Baseline</td><td>functional_arch: CarryAndReleaseWeapons</td><td>test_SYS018_avionics_weight_strike</td></tr>
 <tr><td>SYS-019</td><td>Strike ordnance load</td><td>Baseline</td><td>functional_arch: CarryAndReleaseWeapons</td><td>test_SYS019_strike_ordnance</td></tr>
-<tr><td>SYS-027</td><td>External store carriage capacity</td><td>Baseline</td><td>functional_arch: CarryAndReleaseWeapons</td><td></td></tr>
+<tr><td>SYS-027</td><td>External store carriage capacity</td><td>Baseline</td><td>functional_arch: CarryAndReleaseWeapons</td><td>test_SYS027_external_carriage</td></tr>
 <tr><td>SYS-041</td><td>Internal carriage of the design weapon loads</td><td>Baseline</td><td>functional_arch: CarryAndReleaseWeapons</td><td>test_SYS041_internal_carriage</td></tr>
 <tr><td>SYS-046</td><td>Weapons release authority</td><td>Baseline</td><td>functional_arch: CarryAndReleaseWeapons</td><td>test_SYS046_weapons_release_authority</td></tr>
-<tr><td>SYS-062</td><td>Ordnance bring-back</td><td>Baseline</td><td>functional_arch: CarryAndReleaseWeapons</td><td></td></tr>
+<tr><td>SYS-062</td><td>Ordnance bring-back</td><td>Baseline</td><td>functional_arch: CarryAndReleaseWeapons</td><td>test_SYS062_ordnance_bring_back</td></tr>
 <tr><td>SYS-063</td><td>Mission modularity</td><td>Baseline</td><td>functional_arch: CarryAndReleaseWeapons</td><td>test_SYS063_mission_modularity</td></tr>
 <tr><td>SYS-020</td><td>Combat radius (A2A mission)</td><td>Baseline</td><td>functional_arch: FlyTheMission</td><td>test_SYS020_combat_radius_A2A</td></tr>
 <tr><td>SYS-021</td><td>Max-thrust combat persistence at best-turn speed, 10,000 ft (A2A)</td><td>Baseline</td><td>functional_arch: FlyTheMission</td><td>test_SYS021_combat_persistence_A2A</td></tr>
@@ -49,58 +49,58 @@
 <tr><td>SYS-024</td><td>Sea-level ingress/egress dash distance &amp; thrust setting (strike)</td><td>Baseline</td><td>functional_arch: FlyTheMission</td><td>test_SYS024_SL_dash_segments</td></tr>
 <tr><td>SYS-025</td><td>Sea-level dash speed (strike)</td><td>Baseline</td><td>functional_arch: FlyTheMission</td><td>test_SYS025_SL_dash_speed, test_SYS025_sea_level_dash_speed</td></tr>
 <tr><td>SYS-067</td><td>Fuel type</td><td>Baseline</td><td>functional_arch: FlyTheMission</td><td>test_SYS067_JP5_fuel</td></tr>
-<tr><td>SYS-026</td><td>Design vertical load factor (Nz) at mid-mission weight</td><td>Baseline</td><td>top_level_arch: AirVehicle/X2_Fulmar</td><td></td></tr>
+<tr><td>SYS-026</td><td>Design vertical load factor (Nz) at mid-mission weight</td><td>Baseline</td><td>top_level_arch: AirVehicle/X2_Fulmar</td><td>test_SYS026_five_g_mid_mission</td></tr>
 <tr><td>SYS-032</td><td>Unfolded wingspan</td><td>Baseline</td><td>functional_arch: StowOnDeck</td><td>test_SYS032_unfolded_span</td></tr>
 <tr><td>SYS-033</td><td>Folded wingspan</td><td>Baseline</td><td>functional_arch: StowOnDeck</td><td>test_SYS033_folded_span</td></tr>
 <tr><td>SYS-034</td><td>Overall aircraft length</td><td>Baseline</td><td>functional_arch: StowOnDeck</td><td>test_SYS034_overall_length</td></tr>
-<tr><td>SYS-035</td><td>Overall height, wings folded</td><td>Baseline</td><td>functional_arch: StowOnDeck</td><td></td></tr>
+<tr><td>SYS-035</td><td>Overall height, wings folded</td><td>Baseline</td><td>functional_arch: StowOnDeck</td><td>test_SYS035_folded_height</td></tr>
 <tr><td>SYS-037</td><td>Maximum takeoff gross weight</td><td>Baseline</td><td>functional_arch: FlyTheMission</td><td>test_SYS037_MTOW</td></tr>
 <tr><td>SYS-060</td><td>Stability in all flight and loading conditions</td><td>Baseline</td><td>top_level_arch: AirVehicle/X2_Fulmar</td><td>test_SYS060_stability_all_loadings</td></tr>
-<tr><td>SYS-061</td><td>Center-of-gravity travel</td><td>Baseline</td><td>top_level_arch: AirVehicle/X2_Fulmar</td><td></td></tr>
+<tr><td>SYS-061</td><td>Center-of-gravity travel</td><td>Baseline</td><td>top_level_arch: AirVehicle/X2_Fulmar</td><td>test_SYS061_cg_travel</td></tr>
 <tr><td>SYS-042</td><td>Radar signature</td><td>Baseline</td><td>functional_arch: SurviveTheThreat</td><td>test_SYS042_radar_signature</td></tr>
-<tr><td>SYS-043</td><td>Infrared signature</td><td>Baseline</td><td>functional_arch: SurviveTheThreat</td><td></td></tr>
+<tr><td>SYS-043</td><td>Infrared signature</td><td>Baseline</td><td>functional_arch: SurviveTheThreat</td><td>test_SYS043_infrared_signature</td></tr>
 <tr><td>SYS-044</td><td>Electronic warfare self-protection</td><td>Baseline</td><td>functional_arch: SurviveTheThreat</td><td>test_SYS044_EW_self_protection</td></tr>
 <tr><td>SYS-045</td><td>Cyber survivability</td><td>Baseline</td><td>functional_arch: SurviveTheThreat</td><td>test_SYS045_cyber_survivability</td></tr>
-<tr><td>SYS-047</td><td>Level of autonomy</td><td>Baseline</td><td>top_level_arch: AirVehicle/X2_Fulmar</td><td></td></tr>
+<tr><td>SYS-047</td><td>Level of autonomy</td><td>Baseline</td><td>top_level_arch: AirVehicle/X2_Fulmar</td><td>test_SYS047_level_of_autonomy</td></tr>
 <tr><td>SYS-048</td><td>Control modes and handover</td><td>Baseline</td><td>top_level_arch: AirVehicle/X2_Fulmar</td><td>test_SYS048_control_modes_handover</td></tr>
-<tr><td>SYS-049</td><td>Lost-link and degraded-mode behavior</td><td>Baseline</td><td>top_level_arch: AirVehicle/X2_Fulmar</td><td></td></tr>
-<tr><td>SYS-050</td><td>Operator span of control</td><td>Baseline</td><td>top_level_arch: AirVehicle/X2_Fulmar</td><td></td></tr>
-<tr><td>SYS-039</td><td>Initial operational capability (capability-based)</td><td>Baseline</td><td>top_level_arch: AirVehicle/X2_Fulmar</td><td></td></tr>
+<tr><td>SYS-049</td><td>Lost-link and degraded-mode behavior</td><td>Baseline</td><td>top_level_arch: AirVehicle/X2_Fulmar</td><td>test_SYS049_lost_link_behavior</td></tr>
+<tr><td>SYS-050</td><td>Operator span of control</td><td>Baseline</td><td>top_level_arch: AirVehicle/X2_Fulmar</td><td>test_SYS050_operator_span_of_control</td></tr>
+<tr><td>SYS-039</td><td>Initial operational capability (capability-based)</td><td>Baseline</td><td>top_level_arch: AirVehicle/X2_Fulmar</td><td>test_SYS039_IOC_capability</td></tr>
 <tr><td>SYS-040</td><td>Unit recurring flyaway cost</td><td>Baseline</td><td>top_level_arch: AirVehicle/X2_Fulmar</td><td>test_SYS040_unit_flyaway_cost</td></tr>
 <tr><td>SYS-064</td><td>Maintenance burden</td><td>TBR</td><td>top_level_arch: AirVehicle/X2_Fulmar</td><td>test_SYS064_maintenance_burden</td></tr>
-<tr><td>SYS-065</td><td>Combat turnaround</td><td>Baseline</td><td>functional_arch: StowOnDeck</td><td></td></tr>
-<tr><td>SYS-066</td><td>Service life</td><td>TBD</td><td>top_level_arch: AirVehicle/X2_Fulmar</td><td></td></tr>
+<tr><td>SYS-065</td><td>Combat turnaround</td><td>Baseline</td><td>functional_arch: StowOnDeck</td><td>test_SYS065_combat_turnaround</td></tr>
+<tr><td>SYS-066</td><td>Service life</td><td>TBD</td><td>top_level_arch: AirVehicle/X2_Fulmar</td><td>test_SYS066_service_life</td></tr>
 <tr><td>SUB-001</td><td>Engine qualification/type-certificate status</td><td>Baseline</td><td>top_level_arch: X2/Propulsion/Engine</td><td>test_SUB001_F414_class_engine</td></tr>
-<tr><td>SUB-015</td><td>Sustained thrust duration capability</td><td>Baseline</td><td>top_level_arch: X2/Propulsion/Engine</td><td></td></tr>
-<tr><td>SUB-021</td><td>Inlet capture area</td><td>Baseline</td><td>top_level_arch: X2/Propulsion/Inlet</td><td></td></tr>
-<tr><td>SUB-022</td><td>Inlet distortion</td><td>Baseline</td><td>top_level_arch: X2/Propulsion/Inlet</td><td></td></tr>
-<tr><td>SUB-023</td><td>Foreign object and steam ingestion</td><td>Baseline</td><td>top_level_arch: X2/Propulsion/Inlet</td><td></td></tr>
-<tr><td>SUB-024</td><td>Engine-face line of sight</td><td>Baseline</td><td>top_level_arch: X2/Propulsion/Inlet</td><td></td></tr>
-<tr><td>SUB-025</td><td>Wave-off thrust response</td><td>TBD</td><td>top_level_arch: X2/Propulsion/Engine</td><td></td></tr>
-<tr><td>SUB-026</td><td>Power extraction</td><td>Baseline</td><td>top_level_arch: X2/Propulsion/Engine</td><td></td></tr>
-<tr><td>SUB-027</td><td>Engine start</td><td>Baseline</td><td>top_level_arch: X2/Propulsion/Engine</td><td></td></tr>
-<tr><td>SUB-028</td><td>Installed thrust and fuel flow</td><td>Baseline</td><td>top_level_arch: X2/Propulsion/Engine</td><td></td></tr>
+<tr><td>SUB-015</td><td>Sustained thrust duration capability</td><td>Baseline</td><td>top_level_arch: X2/Propulsion/Engine</td><td>test_SUB015_sustained_thrust</td></tr>
+<tr><td>SUB-021</td><td>Inlet capture area</td><td>Baseline</td><td>top_level_arch: X2/Propulsion/Inlet</td><td>test_SUB021_inlet_capture_area</td></tr>
+<tr><td>SUB-022</td><td>Inlet distortion</td><td>Baseline</td><td>top_level_arch: X2/Propulsion/Inlet</td><td>test_SUB022_inlet_distortion</td></tr>
+<tr><td>SUB-023</td><td>Foreign object and steam ingestion</td><td>Baseline</td><td>top_level_arch: X2/Propulsion/Inlet</td><td>test_SUB023_fod_steam_ingestion</td></tr>
+<tr><td>SUB-024</td><td>Engine-face line of sight</td><td>Baseline</td><td>top_level_arch: X2/Propulsion/Inlet</td><td>test_SUB024_engine_face_line_of_sight</td></tr>
+<tr><td>SUB-025</td><td>Wave-off thrust response</td><td>TBD</td><td>top_level_arch: X2/Propulsion/Engine</td><td>test_SUB025_waveoff_thrust_response</td></tr>
+<tr><td>SUB-026</td><td>Power extraction</td><td>Baseline</td><td>top_level_arch: X2/Propulsion/Engine</td><td>test_SUB026_power_extraction</td></tr>
+<tr><td>SUB-027</td><td>Engine start</td><td>Baseline</td><td>top_level_arch: X2/Propulsion/Engine</td><td>test_SUB027_engine_start</td></tr>
+<tr><td>SUB-028</td><td>Installed thrust and fuel flow</td><td>Baseline</td><td>top_level_arch: X2/Propulsion/Engine</td><td>test_SUB028_installed_performance</td></tr>
 <tr><td>SUB-014</td><td>Usable fuel volume</td><td>Baseline</td><td>top_level_arch: X2/Propulsion/FuelSystem</td><td>test_SUB014_usable_fuel_volume</td></tr>
 <tr><td>SUB-029</td><td>Fuel density and unusable fuel</td><td>TBR</td><td>top_level_arch: X2/Propulsion/FuelSystem</td><td>test_SUB029_fuel_density_unusable</td></tr>
-<tr><td>SUB-030</td><td>Single-point pressure refuel</td><td>Baseline</td><td>top_level_arch: X2/Propulsion/FuelSystem</td><td></td></tr>
-<tr><td>SUB-031</td><td>Fuel CG management</td><td>Baseline</td><td>top_level_arch: X2/Propulsion/FuelSystem</td><td></td></tr>
-<tr><td>SUB-032</td><td>Fuel tank fire protection</td><td>Baseline</td><td>top_level_arch: X2/Propulsion/FuelSystem</td><td></td></tr>
-<tr><td>SUB-002</td><td>Structural materials and corrosion protection</td><td>Baseline</td><td>top_level_arch: X2/Airframe/PrimaryMaterial</td><td></td></tr>
-<tr><td>SUB-017</td><td>Primary structure (wing/fuselage/hook fitting) design condition</td><td>Baseline</td><td>top_level_arch: X2/Airframe/Structure</td><td></td></tr>
-<tr><td>SUB-034</td><td>Factor of safety and negative load factor</td><td>Baseline</td><td>top_level_arch: X2/Airframe/Structure</td><td></td></tr>
-<tr><td>SUB-035</td><td>Carrier landing and catapult loads</td><td>Baseline</td><td>top_level_arch: X2/Airframe/Structure</td><td></td></tr>
-<tr><td>SUB-036</td><td>Weapons bay structure and doors</td><td>Baseline</td><td>top_level_arch: X2/Airframe/WeaponsCarriage</td><td></td></tr>
+<tr><td>SUB-030</td><td>Single-point pressure refuel</td><td>Baseline</td><td>top_level_arch: X2/Propulsion/FuelSystem</td><td>test_SUB030_single_point_refuel</td></tr>
+<tr><td>SUB-031</td><td>Fuel CG management</td><td>Baseline</td><td>top_level_arch: X2/Propulsion/FuelSystem</td><td>test_SUB031_fuel_CG_management</td></tr>
+<tr><td>SUB-032</td><td>Fuel tank fire protection</td><td>Baseline</td><td>top_level_arch: X2/Propulsion/FuelSystem</td><td>test_SUB032_fuel_tank_fire_protection</td></tr>
+<tr><td>SUB-002</td><td>Structural materials and corrosion protection</td><td>Baseline</td><td>top_level_arch: X2/Airframe/PrimaryMaterial</td><td>test_SUB002_structural_materials</td></tr>
+<tr><td>SUB-017</td><td>Primary structure (wing/fuselage/hook fitting) design condition</td><td>Baseline</td><td>top_level_arch: X2/Airframe/Structure</td><td>test_SUB017_primary_structure</td></tr>
+<tr><td>SUB-034</td><td>Factor of safety and negative load factor</td><td>Baseline</td><td>top_level_arch: X2/Airframe/Structure</td><td>test_SUB034_factor_of_safety</td></tr>
+<tr><td>SUB-035</td><td>Carrier landing and catapult loads</td><td>Baseline</td><td>top_level_arch: X2/Airframe/Structure</td><td>test_SUB035_carrier_loads</td></tr>
+<tr><td>SUB-036</td><td>Weapons bay structure and doors</td><td>Baseline</td><td>top_level_arch: X2/Airframe/WeaponsCarriage</td><td>test_SUB036_weapons_bay_structure</td></tr>
 <tr class="na"><td>SUB-037</td><td>Wing-fold joint structure</td><td>Not applicable</td><td></td><td></td></tr>
-<tr><td>SUB-038</td><td>Fatigue and damage tolerance</td><td>Baseline</td><td>top_level_arch: X2/Airframe/Structure</td><td></td></tr>
+<tr><td>SUB-038</td><td>Fatigue and damage tolerance</td><td>Baseline</td><td>top_level_arch: X2/Airframe/Structure</td><td>test_SUB038_fatigue_damage_tolerance</td></tr>
 <tr><td>SUB-039</td><td>Structural weight allocation</td><td>Baseline</td><td>top_level_arch: X2/Airframe/Structure</td><td>test_SUB039_structural_weight_allocation</td></tr>
-<tr><td>SUB-011</td><td>Landing gear &amp; hook design condition</td><td>Baseline</td><td>top_level_arch: X2/Airframe/LandingGearAndHook</td><td></td></tr>
+<tr><td>SUB-011</td><td>Landing gear &amp; hook design condition</td><td>Baseline</td><td>top_level_arch: X2/Airframe/LandingGearAndHook</td><td>test_SUB011_gear_hook_design_condition</td></tr>
 <tr><td>SUB-018</td><td>Launch performance vs. published C-13-2 chart</td><td>Baseline</td><td>top_level_arch: X2/Airframe/LandingGearAndHook</td><td>test_SUB018_C13_2_launch_chart</td></tr>
-<tr><td>SUB-041</td><td>Design sink speed</td><td>Baseline</td><td>top_level_arch: X2/Airframe/LandingGearAndHook</td><td></td></tr>
-<tr><td>SUB-042</td><td>Ground stability geometry</td><td>Baseline</td><td>top_level_arch: X2/Airframe/LandingGearAndHook</td><td></td></tr>
-<tr><td>SUB-043</td><td>Launch bar and holdback</td><td>Baseline</td><td>top_level_arch: X2/Airframe/LandingGearAndHook</td><td></td></tr>
-<tr><td>SUB-044</td><td>Arresting hook geometry</td><td>Baseline</td><td>top_level_arch: X2/Airframe/LandingGearAndHook</td><td></td></tr>
-<tr><td>SUB-045</td><td>Tail-down clearance</td><td>Baseline</td><td>top_level_arch: X2/Airframe/LandingGearAndHook</td><td></td></tr>
-<tr><td>SUB-046</td><td>Deck tie-down and towing points</td><td>Baseline</td><td>top_level_arch: X2/Airframe/LandingGearAndHook</td><td></td></tr>
+<tr><td>SUB-041</td><td>Design sink speed</td><td>Baseline</td><td>top_level_arch: X2/Airframe/LandingGearAndHook</td><td>test_SUB041_design_sink_speed</td></tr>
+<tr><td>SUB-042</td><td>Ground stability geometry</td><td>Baseline</td><td>top_level_arch: X2/Airframe/LandingGearAndHook</td><td>test_SUB042_ground_stability</td></tr>
+<tr><td>SUB-043</td><td>Launch bar and holdback</td><td>Baseline</td><td>top_level_arch: X2/Airframe/LandingGearAndHook</td><td>test_SUB043_launch_bar</td></tr>
+<tr><td>SUB-044</td><td>Arresting hook geometry</td><td>Baseline</td><td>top_level_arch: X2/Airframe/LandingGearAndHook</td><td>test_SUB044_hook_geometry</td></tr>
+<tr><td>SUB-045</td><td>Tail-down clearance</td><td>Baseline</td><td>top_level_arch: X2/Airframe/LandingGearAndHook</td><td>test_SUB045_tail_down_clearance</td></tr>
+<tr><td>SUB-046</td><td>Deck tie-down and towing points</td><td>Baseline</td><td>top_level_arch: X2/Airframe/LandingGearAndHook</td><td>test_SUB046_tiedown_towing</td></tr>
 <tr><td>SUB-006</td><td>Outer mold line / wing-fold geometry</td><td>Baseline</td><td>top_level_arch: X2/Airframe/WingFold</td><td>test_SUB006_outer_mold_line</td></tr>
 <tr class="na"><td>SUB-007</td><td>Stowed planform area relative to benchmark</td><td>Superseded</td><td></td><td></td></tr>
 <tr><td>SUB-010</td><td>Wing/high-lift sizing vs. catapult end-speed condition</td><td>Baseline</td><td>top_level_arch: X2/Aerodynamics/Wing</td><td>test_SUB010_catapult_end_speed_wing</td></tr>
@@ -130,30 +130,30 @@
 <tr><td>SUB-066</td><td>Air-wing tactical datalink</td><td>Baseline</td><td>top_level_arch: X2/Avionics/MissionAvionics</td><td>test_SUB066_Link16</td></tr>
 <tr><td>SUB-067</td><td>Emission control</td><td>Baseline</td><td>top_level_arch: X2/Avionics/MissionAvionics</td><td>test_SUB067_emission_control</td></tr>
 <tr><td>SUB-068</td><td>Navigation in GPS-degraded conditions</td><td>Baseline</td><td>top_level_arch: X2/Avionics/VehicleSystems</td><td>test_SUB068_GPS_denied_navigation</td></tr>
-<tr><td>SUB-005</td><td>Lost-link / fail-safe autonomy behavior</td><td>Baseline</td><td>top_level_arch: X2/MissionAndAutonomy/AutonomySoftware</td><td></td></tr>
-<tr><td>SUB-069</td><td>Contingency management</td><td>Baseline</td><td>top_level_arch: X2/MissionAndAutonomy/AutonomySoftware</td><td></td></tr>
-<tr><td>SUB-070</td><td>Carrier pattern autonomy</td><td>Baseline</td><td>top_level_arch: X2/MissionAndAutonomy/AutonomySoftware</td><td></td></tr>
+<tr><td>SUB-005</td><td>Lost-link / fail-safe autonomy behavior</td><td>Baseline</td><td>top_level_arch: X2/MissionAndAutonomy/AutonomySoftware</td><td>test_SUB005_lost_link_failsafe</td></tr>
+<tr><td>SUB-069</td><td>Contingency management</td><td>Baseline</td><td>top_level_arch: X2/MissionAndAutonomy/AutonomySoftware</td><td>test_SUB069_contingency_management</td></tr>
+<tr><td>SUB-070</td><td>Carrier pattern autonomy</td><td>Baseline</td><td>top_level_arch: X2/MissionAndAutonomy/AutonomySoftware</td><td>test_SUB070_carrier_pattern_autonomy</td></tr>
 <tr><td>SUB-071</td><td>Flight-critical software assurance</td><td>Baseline</td><td>top_level_arch: X2/Avionics/VehicleSystems/FlightComputer</td><td>test_SUB071_software_assurance</td></tr>
 <tr><td>SUB-072</td><td>Weapons-release interlock</td><td>Baseline</td><td>top_level_arch: X2/MissionAndAutonomy/AutonomySoftware</td><td>test_SUB072_weapons_release_interlock</td></tr>
-<tr><td>SUB-094</td><td>Operator interface</td><td>Baseline</td><td>top_level_arch: X2/MissionAndAutonomy/OperatorControl_MD5</td><td></td></tr>
+<tr><td>SUB-094</td><td>Operator interface</td><td>Baseline</td><td>top_level_arch: X2/MissionAndAutonomy/OperatorControl_MD5</td><td>test_SUB094_operator_interface</td></tr>
 <tr><td>SUB-073</td><td>Electrical generation</td><td>Baseline</td><td>top_level_arch: X2/Avionics/VehicleSystems</td><td>test_SUB073_electrical_generation</td></tr>
 <tr><td>SUB-074</td><td>Emergency power</td><td>Baseline</td><td>top_level_arch: X2/Avionics/VehicleSystems</td><td>test_SUB074_emergency_power</td></tr>
-<tr><td>SUB-075</td><td>Avionics cooling</td><td>Baseline</td><td>top_level_arch: X2/Avionics/VehicleSystems</td><td></td></tr>
+<tr><td>SUB-075</td><td>Avionics cooling</td><td>Baseline</td><td>top_level_arch: X2/Avionics/VehicleSystems</td><td>test_SUB075_avionics_cooling</td></tr>
 <tr><td>SUB-076</td><td>Hydraulic or electric actuation power</td><td>Baseline</td><td>top_level_arch: X2/Avionics/VehicleSystems</td><td>test_SUB076_actuation_power</td></tr>
 <tr><td>SUB-013</td><td>Weapons bay capacity</td><td>Baseline</td><td>top_level_arch: X2/Airframe/WeaponsCarriage</td><td>test_SUB013_weapons_bay_capacity</td></tr>
-<tr><td>SUB-077</td><td>Bay launchers and release</td><td>Baseline</td><td>top_level_arch: X2/Airframe/WeaponsCarriage</td><td></td></tr>
+<tr><td>SUB-077</td><td>Bay launchers and release</td><td>Baseline</td><td>top_level_arch: X2/Airframe/WeaponsCarriage</td><td>test_SUB077_bay_launchers_release</td></tr>
 <tr><td>SUB-078</td><td>Store electrical interface</td><td>Baseline</td><td>top_level_arch: X2/Airframe/WeaponsCarriage</td><td>test_SUB078_store_interface_1760</td></tr>
-<tr><td>SUB-079</td><td>External stations</td><td>Baseline</td><td>top_level_arch: X2/Airframe/WeaponsCarriage</td><td></td></tr>
-<tr><td>SUB-080</td><td>Safe separation</td><td>Baseline</td><td>top_level_arch: X2/Airframe/WeaponsCarriage</td><td></td></tr>
+<tr><td>SUB-079</td><td>External stations</td><td>Baseline</td><td>top_level_arch: X2/Airframe/WeaponsCarriage</td><td>test_SUB079_external_stations</td></tr>
+<tr><td>SUB-080</td><td>Safe separation</td><td>Baseline</td><td>top_level_arch: X2/Airframe/WeaponsCarriage</td><td>test_SUB080_safe_separation</td></tr>
 <tr class="na"><td>SUB-081</td><td>Bay growth volume</td><td>Superseded</td><td></td><td></td></tr>
-<tr><td>SUB-082</td><td>Planform edge alignment</td><td>Baseline</td><td>top_level_arch: X2/Aerodynamics/Wing</td><td></td></tr>
-<tr><td>SUB-083</td><td>Apertures and antennas</td><td>Baseline</td><td>top_level_arch: X2/Airframe</td><td></td></tr>
-<tr><td>SUB-084</td><td>Low-observable maintainability</td><td>Baseline</td><td>top_level_arch: X2/Airframe</td><td></td></tr>
-<tr><td>SUB-085</td><td>Vulnerability reduction</td><td>Baseline</td><td>top_level_arch: X2/Airframe/Structure</td><td></td></tr>
-<tr><td>SUB-086</td><td>Signature evaluation method</td><td>Baseline</td><td>top_level_arch: X2/Airframe</td><td></td></tr>
+<tr><td>SUB-082</td><td>Planform edge alignment</td><td>Baseline</td><td>top_level_arch: X2/Aerodynamics/Wing</td><td>test_SUB082_edge_alignment</td></tr>
+<tr><td>SUB-083</td><td>Apertures and antennas</td><td>Baseline</td><td>top_level_arch: X2/Airframe</td><td>test_SUB083_apertures_antennas</td></tr>
+<tr><td>SUB-084</td><td>Low-observable maintainability</td><td>Baseline</td><td>top_level_arch: X2/Airframe</td><td>test_SUB084_LO_maintainability</td></tr>
+<tr><td>SUB-085</td><td>Vulnerability reduction</td><td>Baseline</td><td>top_level_arch: X2/Airframe/Structure</td><td>test_SUB085_vulnerability_reduction</td></tr>
+<tr><td>SUB-086</td><td>Signature evaluation method</td><td>Baseline</td><td>top_level_arch: X2/Airframe</td><td>test_SUB086_signature_method</td></tr>
 <tr><td>SUB-087</td><td>LRU replacement time</td><td>TBR</td><td>top_level_arch: X2/Avionics/MissionAvionics</td><td>test_SUB087_LRU_replacement_time</td></tr>
-<tr><td>SUB-088</td><td>Engine removal</td><td>Baseline</td><td>top_level_arch: X2/Propulsion/Engine</td><td></td></tr>
-<tr><td>SUB-089</td><td>Corrosion control access</td><td>Baseline</td><td>top_level_arch: X2/Airframe/PrimaryMaterial</td><td></td></tr>
+<tr><td>SUB-088</td><td>Engine removal</td><td>Baseline</td><td>top_level_arch: X2/Propulsion/Engine</td><td>test_SUB088_engine_removal</td></tr>
+<tr><td>SUB-089</td><td>Corrosion control access</td><td>Baseline</td><td>top_level_arch: X2/Airframe/PrimaryMaterial</td><td>test_SUB089_corrosion_control_access</td></tr>
 <tr><td>SUB-090</td><td>Health monitoring</td><td>Baseline</td><td>top_level_arch: X2/Avionics/VehicleSystems</td><td>test_SUB090_health_monitoring</td></tr>
 <tr><td>SUB-020</td><td>Design/verification process compliance</td><td>Baseline</td><td>top_level_arch: AirVehicle/X2_Fulmar</td><td>test_SUB020_process_compliance</td></tr>
 <tr><td>SUB-091</td><td>Hazard analyses</td><td>Baseline</td><td>top_level_arch: AirVehicle/X2_Fulmar</td><td>test_SUB091_hazard_analyses</td></tr>
