@@ -55,3 +55,6 @@ The code below was written with AI assistance and checked by the author
 * test_SUB013_weapons_bay_capacity.m
 * test_SUB039_structural_weight_allocation.m
 * test_SYS041_internal_carriage.m
+
+Section Contribution: Adam Osterhout
+The flight test requirements (FT001 through FT010) and x2_TE_plan.m codes were written with AI assistance. 
